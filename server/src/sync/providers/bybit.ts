@@ -380,6 +380,162 @@ const longDate = (d: Date) =>
     timeZone: "Europe/Amsterdam",
   }).format(d);
 
+/** Every row of `path` over `spans`, one window after another, a page at a time. */
+async function overWindows<T>(
+  c: Creds,
+  ctx: ProviderContext,
+  path: string,
+  key: "list" | "rows",
+  spans: Iterable<[number, number]>,
+  params: (from: number, to: number) => Record<string, string | number>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (const [a, b] of spans) {
+    out.push(...(await pages<T>(c, ctx, path, key, params(a, b))));
+    await ctx.sleep(120);
+  }
+  return out;
+}
+
+/** Warnings about the key itself: what it may do, and when it expires. */
+async function keyWarnings(c: Creds, ctx: ProviderContext, now: number): Promise<string[]> {
+  const key = await keyInfo(c, ctx);
+  const warnings: string[] = [];
+  // A key made before this check, or changed since: said at every sync.
+  if (key?.readOnly === false) warnings.push(notReadOnly());
+  if (key?.expires && key.expires.getTime() <= now)
+    warnings.push(
+      tr("This Bybit API key expired on {date}. Extend it, or make a new one, under API management at bybit.eu.", {
+        date: longDate(key.expires),
+      }),
+    );
+  else if (key?.expires && key.expires.getTime() - now < 14 * DAY)
+    warnings.push(
+      tr(
+        "This Bybit API key expires on {date}. Extend it under API management at bybit.eu, or tie it to your server's IP address so it doesn't expire.",
+        { date: longDate(key.expires) },
+      ),
+    );
+  return warnings;
+}
+
+/** Spot fills from `from` (in ms), as far back as Bybit keeps them; a gap before that is a warning. */
+async function readFills(c: Creds, ctx: ProviderContext, from: number, now: number) {
+  const fillsFrom = Math.max(from, now - FILLS_BACK);
+  const gap =
+    fillsFrom > from
+      ? tr(
+          "Bybit gives spot trades for the last two years only. Trades between {from} and {to} couldn't be read; import them from Bybit's Data Export (CSV).",
+          { from: longDate(new Date(from)), to: longDate(new Date(fillsFrom)) },
+        )
+      : null;
+  const pairs = await spotPairs(ctx);
+  const fills = await overWindows<BybitExecution>(
+    c,
+    ctx,
+    "execution/list",
+    "list",
+    windows(fillsFrom, now, 7 * DAY),
+    (a, b) => ({ category: "spot", startTime: a, endTime: b, limit: 100 }),
+  );
+  return { trades: mapBybitExecutions(fills, pairs), gap };
+}
+
+/**
+ * Convert history, newest first by page. After the first sync it stops at a page that's all
+ * finished and imported: the older pages are too.
+ */
+async function readConverts(c: Creds, ctx: ProviderContext, firstSync: boolean): Promise<BybitConvert[]> {
+  const converts: BybitConvert[] = [];
+  for (let index = 1; ; index++) {
+    const r = await call<{ list?: BybitConvert[] }>(c, ctx, "asset/exchange/query-convert-history", {
+      index,
+      limit: 100,
+    });
+    const list = r.list ?? [];
+    converts.push(...list);
+    if (list.length < 100) return converts;
+    if (!firstSync) {
+      const done = list.filter((x) => x.exchangeStatus === "success" || x.exchangeStatus === "failure");
+      const known = await ctx.isKnown(done.map((x) => `bybit:convert:${x.exchangeTxId}`));
+      if (
+        done.length === list.length &&
+        done.every((x) => x.exchangeStatus === "failure" || known.has(`bybit:convert:${x.exchangeTxId}`))
+      )
+        return converts;
+    }
+    await ctx.sleep(120);
+  }
+}
+
+/** Coin deposits and withdrawals in 30-day windows, and the Funding history in 7-day windows (in seconds). */
+async function readTransfers(c: Creds, ctx: ProviderContext, from: number, now: number) {
+  const deposits: BybitDeposit[] = [];
+  const withdrawals: BybitWithdrawal[] = [];
+  for (const [a, b] of windows(from, now, 30 * DAY)) {
+    deposits.push(
+      ...(await pages<BybitDeposit>(c, ctx, "asset/deposit/query-record", "rows", {
+        startTime: a,
+        endTime: b,
+        limit: 50,
+      })),
+    );
+    withdrawals.push(
+      ...(await pages<BybitWithdrawal>(c, ctx, "asset/withdraw/query-record", "rows", {
+        withdrawType: 2,
+        startTime: a,
+        endTime: b,
+        limit: 50,
+      })),
+    );
+    await ctx.sleep(120);
+  }
+  const wholeSeconds = (t: number) => Math.floor(t / 1000) * 1000;
+  const funding = await overWindows<BybitFunding>(
+    c,
+    ctx,
+    "asset/fundinghistory",
+    "list",
+    windows(wholeSeconds(from), wholeSeconds(now), 7 * DAY, 1000),
+    (a, b) => ({ createTimeFrom: a / 1000, createTimeTo: b / 1000, limit: 100 }),
+  );
+  return { deposits, withdrawals, funding };
+}
+
+/**
+ * What's yours: the Unified Trading Account without what was borrowed, plus the Funding account.
+ * `borrowed` lists the loans, as "0.005 BTC".
+ */
+async function readBalances(c: Creds, ctx: ProviderContext): Promise<{ balances: Balance[]; borrowed: string[] }> {
+  const totals = new Map<string, Decimal>();
+  const add = (coin: string, q: Decimal) =>
+    totals.set(coin.toUpperCase(), (totals.get(coin.toUpperCase()) ?? D(0)).plus(q));
+  const unified = await call<{ list?: { coin?: { coin: string; walletBalance: string; spotBorrow?: string }[] }[] }>(
+    c,
+    ctx,
+    "account/wallet-balance",
+    { accountType: "UNIFIED" },
+  );
+  const borrowed: string[] = [];
+  for (const a of unified.list ?? [])
+    for (const x of a.coin ?? []) {
+      const loan = D(x.spotBorrow || 0);
+      if (loan.gt(0)) borrowed.push(`${loan.toFixed()} ${x.coin.toUpperCase()}`);
+      add(x.coin, D(x.walletBalance || 0).minus(loan));
+    }
+  const funding = await call<{ balance?: { coin: string; walletBalance: string }[] }>(
+    c,
+    ctx,
+    "asset/transfer/query-account-coins-balance",
+    { accountType: "FUND" },
+  );
+  for (const x of funding.balance ?? []) add(x.coin, D(x.walletBalance || 0));
+  const balances = [...totals]
+    .filter(([, q]) => !q.isZero())
+    .map(([sym, q]) => ({ asset: assetRef(sym), quantity: q.toFixed() }));
+  return { balances, borrowed };
+}
+
 export const bybit: ExchangeProvider<Creds> = {
   id: "bybit",
   label: "Bybit",
@@ -406,141 +562,16 @@ export const bybit: ExchangeProvider<Creds> = {
 
   async fetch(c, ctx) {
     const now = Date.now();
-    const nowS = Math.floor(now / 1000) * 1000;
     const synced = typeof ctx.cursor?.syncedTo === "number" ? ctx.cursor.syncedTo : null;
     const since = (overlap: number) => (synced === null ? EARLIEST : Math.max(EARLIEST, synced - overlap));
-    const from = since(OVERLAP);
-    const transfersFrom = since(TRANSFER_OVERLAP);
-    const warnings: string[] = [];
-    const key = await keyInfo(c, ctx);
-    // A key made before this check, or changed since: said at every sync.
-    if (key?.readOnly === false) warnings.push(notReadOnly());
-    if (key?.expires && key.expires.getTime() <= now)
-      warnings.push(
-        tr("This Bybit API key expired on {date}. Extend it, or make a new one, under API management at bybit.eu.", {
-          date: longDate(key.expires),
-        }),
-      );
-    else if (key?.expires && key.expires.getTime() - now < 14 * DAY)
-      warnings.push(
-        tr(
-          "This Bybit API key expires on {date}. Extend it under API management at bybit.eu, or tie it to your server's IP address so it doesn't expire.",
-          { date: longDate(key.expires) },
-        ),
-      );
 
-    const fillsFrom = Math.max(from, now - FILLS_BACK);
-    if (fillsFrom > from)
-      warnings.push(
-        tr(
-          "Bybit gives spot trades for the last two years only. Trades between {from} and {to} couldn't be read; import them from Bybit's Data Export (CSV).",
-          { from: longDate(new Date(from)), to: longDate(new Date(fillsFrom)) },
-        ),
-      );
-    const pairs = await spotPairs(ctx);
-    const fills: BybitExecution[] = [];
-    for (const [a, b] of windows(fillsFrom, now, 7 * DAY)) {
-      fills.push(
-        ...(await pages<BybitExecution>(c, ctx, "execution/list", "list", {
-          category: "spot",
-          startTime: a,
-          endTime: b,
-          limit: 100,
-        })),
-      );
-      await ctx.sleep(120);
-    }
-
-    const converts: BybitConvert[] = [];
-    for (let index = 1; ; index++) {
-      const r = await call<{ list?: BybitConvert[] }>(c, ctx, "asset/exchange/query-convert-history", {
-        index,
-        limit: 100,
-      });
-      const list = r.list ?? [];
-      converts.push(...list);
-      if (list.length < 100) break;
-      // Newest first: once a whole page is imported, older pages are too.
-      if (synced !== null) {
-        const done = list.filter((x) => x.exchangeStatus === "success" || x.exchangeStatus === "failure");
-        const known = await ctx.isKnown(done.map((x) => `bybit:convert:${x.exchangeTxId}`));
-        if (
-          done.length === list.length &&
-          done.every((x) => x.exchangeStatus === "failure" || known.has(`bybit:convert:${x.exchangeTxId}`))
-        )
-          break;
-      }
-      await ctx.sleep(120);
-    }
-
-    const deposits: BybitDeposit[] = [];
-    const withdrawals: BybitWithdrawal[] = [];
-    for (const [a, b] of windows(transfersFrom, now, 30 * DAY)) {
-      deposits.push(
-        ...(await pages<BybitDeposit>(c, ctx, "asset/deposit/query-record", "rows", {
-          startTime: a,
-          endTime: b,
-          limit: 50,
-        })),
-      );
-      withdrawals.push(
-        ...(await pages<BybitWithdrawal>(c, ctx, "asset/withdraw/query-record", "rows", {
-          withdrawType: 2,
-          startTime: a,
-          endTime: b,
-          limit: 50,
-        })),
-      );
-      await ctx.sleep(120);
-    }
-    const funding: BybitFunding[] = [];
-    for (const [a, b] of windows(Math.floor(transfersFrom / 1000) * 1000, nowS, 7 * DAY, 1000)) {
-      funding.push(
-        ...(await pages<BybitFunding>(c, ctx, "asset/fundinghistory", "list", {
-          createTimeFrom: a / 1000,
-          createTimeTo: b / 1000,
-          limit: 100,
-        })),
-      );
-      await ctx.sleep(120);
-    }
-
-    const trades = mapBybitExecutions(fills, pairs);
-    const events = [
-      ...trades.events,
-      ...mapBybitConverts(converts).events,
-      ...mapBybitTransfers({ deposits, withdrawals, funding }).events,
-    ];
-
-    // What's yours: the Unified Trading Account without what was borrowed, plus the Funding account.
-    const totals = new Map<string, Decimal>();
-    const add = (coin: string, q: Decimal) =>
-      totals.set(coin.toUpperCase(), (totals.get(coin.toUpperCase()) ?? D(0)).plus(q));
-    const uta = await call<{ list?: { coin?: { coin: string; walletBalance: string; spotBorrow?: string }[] }[] }>(
-      c,
-      ctx,
-      "account/wallet-balance",
-      { accountType: "UNIFIED" },
-    );
-    const borrowed: string[] = [];
-    for (const a of uta.list ?? [])
-      for (const x of a.coin ?? []) {
-        const loan = D(x.spotBorrow || 0);
-        if (loan.gt(0)) borrowed.push(`${loan.toFixed()} ${x.coin.toUpperCase()}`);
-        add(x.coin, D(x.walletBalance || 0).minus(loan));
-      }
-    const fund = await call<{ balance?: { coin: string; walletBalance: string }[] }>(
-      c,
-      ctx,
-      "asset/transfer/query-account-coins-balance",
-      {
-        accountType: "FUND",
-      },
-    );
-    for (const x of fund.balance ?? []) add(x.coin, D(x.walletBalance || 0));
-    const balances: Balance[] = [...totals]
-      .filter(([, q]) => !q.isZero())
-      .map(([sym, q]) => ({ asset: assetRef(sym), quantity: q.toFixed() }));
+    const warnings = await keyWarnings(c, ctx, now);
+    const { trades, gap } = await readFills(c, ctx, since(OVERLAP), now);
+    if (gap) warnings.push(gap);
+    const converts = await readConverts(c, ctx, synced === null);
+    const transfers = await readTransfers(c, ctx, since(TRANSFER_OVERLAP), now);
+    const events = [...trades.events, ...mapBybitConverts(converts).events, ...mapBybitTransfers(transfers).events];
+    const { balances, borrowed } = await readBalances(c, ctx);
 
     // Kept over every sync: the cursor moves past them, the warning stays. By id, as the overlap
     // reads some fills twice.
