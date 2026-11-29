@@ -46,8 +46,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # New Year in Dutch time (still 31 December in UTC), early January and a leap day.
-        moment: [2027-01-01T00:30:00+01:00, 2027-01-02T09:00:00+01:00, 2028-02-29T12:00:00+01:00]
+        # New Year in Dutch time (still 31 December in UTC), early January, a leap day, and the first
+        # day under the 2029 box 3 rules (gains taxed when sold).
+        moment:
+          [2027-01-01T00:30:00+01:00, 2027-01-02T09:00:00+01:00, 2028-02-29T12:00:00+01:00, 2029-01-01T00:30:00+01:00]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

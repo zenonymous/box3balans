@@ -23,6 +23,7 @@ if [ ${#moments[@]} -eq 0 ]; then
     2027-10-31T02:30:00+01:00 # the repeated hour when summer time ends
     2028-02-29T12:00:00+01:00 # leap day
     2028-12-31T12:00:00+01:00 # day 366
+    2029-01-01T00:30:00+01:00 # the first day of the 2029 box 3 rules, still 2028 in UTC
   )
 fi
 read -r -a zones <<<"${TZS:-UTC Europe/Amsterdam}"
