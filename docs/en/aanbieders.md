@@ -435,6 +435,8 @@ General: the Belastingdienst lets you use the price on 1 January of the platform
 
 **Status (October 2026):** the connection has been built ([#22](https://github.com/zenonymous/box3balans/issues/22)) on the OpenAPI description, not yet tested with a real key. Permissions: _Balances_, _Transaction_ and _Trade (Read)_ (for the names of assets), no write permissions. Because the documentation doesn't name the values of `operation_type` and `transaction_type`, the translation goes by what's certain: direction (`flow`), amounts and whether there's a `trade`; the type name only serves to recognise rewards. Two equal opposite rows of one coin in an operation are a move within Bitpanda and cancel out. Stocks and ETFs go by ISIN; metals and commodities not yet. Still open: what the types really are, and whether an unstaking appears as a separate incoming row.
 
+**Status (November 2026):** the recogniser for the CSV export is there too: coins, stocks and ETFs (by ticker), metals in grams, deposits, withdrawals and rewards, with the euros. Commodities are left out and counted. Built on public sample files, not yet tested with a real export.
+
 **Open questions:** whether `/v1/operations` gives stocks, ETFs and metals with ISIN; the pagination and how far back; whether a `Read` key really can't change anything. Box 3 category of the euro balance (Box3balans counts cash on a crypto exchange as another asset by default).
 
 #### Crypto.com

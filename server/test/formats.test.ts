@@ -578,6 +578,91 @@ describe("broker exports", () => {
     expect(notes.join(" ")).toMatch(/1 trade between two coins is booked as a sale and a purchase/);
   });
 
+  it("Bitpanda history: euros in and out, buys and sells of coins, stocks, ETFs and metals, rewards; stake moves left out", () => {
+    const head =
+      '"Transaction ID","Timestamp","Transaction Type","In/Out","Amount Fiat","Fiat","Amount Asset","Asset","Asset market price","Asset market price currency","Asset class","Product ID","Fee","Fee asset","Spread","Spread Currency","Tax Fiat"';
+    const { id, rows, skipped, notes, r } = read(
+      lines(
+        // Six lines about the account above the header row.
+        '"Disclaimer: All data is without guarantee, errors and changes are reserved."',
+        '"Jan Jansen, 01.01.1980"',
+        '"jan@example.com"',
+        '"Account opened at: 2021-01-01T10:00:00+01:00"',
+        '"Venue: Bitpanda"',
+        '"Reported by Bitpanda GmbH"',
+        head,
+        // A card deposit of 1000 euros, of which 15 euros fee: 985 arrive.
+        "D1,2022-07-01T09:00:00+02:00,deposit,incoming,1000.00,EUR,-,EUR,-,-,Fiat,-,15.00,EUR,-,-,0.00",
+        "B1,2022-07-02T08:53:13+02:00,buy,outgoing,250.00,EUR,0.01329013,BTC,18810.95,EUR,Cryptocurrency,1,-,-,-,-,0.00",
+        "B2,2022-07-03T10:00:00+02:00,buy,outgoing,150.00,EUR,1.42307692,AMZN,105.41,EUR,Stock (derivative),73,-,-,0.15,EUR,0.00",
+        // Silver in grams.
+        "B3,2022-07-04T10:00:00+02:00,buy,outgoing,393.54,EUR,549.11934315,XAG,0.72,EUR,Metal,29,-,-,-,-,0.00",
+        "T1,2022-07-05T00:00:00+02:00,transfer,incoming,0.00,EUR,0.00869699,BEST,0.34,EUR,Cryptocurrency,33,-,-,-,-,0.00",
+        "T2,2022-07-06T00:00:00+02:00,transfer(stake),outgoing,0.00,EUR,0.005,BTC,19000.00,EUR,Cryptocurrency,1,-,-,-,-,0.00",
+        "R1,2022-07-07T00:00:00+02:00,reward,incoming,0.10,EUR,0.0000052,BTC,19000.00,EUR,Cryptocurrency,1,-,-,-,-,0.00",
+        "S1,2022-07-08T10:00:00+02:00,sell,incoming,129.17,EUR,15,FTSE100,8.61,EUR,ETF (derivative),201,-,-,0.33,EUR,0.00",
+        // A coin sent out: the network fee comes on top.
+        "W1,2022-07-09T10:00:00+02:00,withdrawal,outgoing,0.00,EUR,0.005,BTC,19000.00,EUR,Cryptocurrency,1,0.00006,BTC,-,-,0.00",
+        "W2,2022-07-10T10:00:00+02:00,withdrawal,outgoing,500.00,EUR,-,EUR,-,-,Fiat,-,0.00,EUR,-,-,0.00",
+        "X1,2022-07-11T10:00:00+02:00,buy,outgoing,50.00,EUR,10,OIL,5.00,EUR,Commodity,90,-,-,-,-,0.00",
+      ),
+    );
+    expect(id).toBe("bitpanda");
+    expect(r.result.mapping).toMatchObject({ settleCash: true });
+    expect(rows).toEqual([
+      expect.objectContaining({
+        date: "2022-07-01T09:00:00+02:00",
+        type: "deposit",
+        symbol: "EUR",
+        quantity: "1000.00",
+        id: "D1",
+      }),
+      expect.objectContaining({ type: "fee", symbol: "EUR", quantity: "15.00", id: "D1:fee" }),
+      expect.objectContaining({
+        date: "2022-07-02T08:53:13+02:00",
+        type: "buy",
+        symbol: "BTC",
+        assetType: "crypto",
+        quantity: "0.01329013",
+        total: "250.00",
+        currency: "EUR",
+        id: "B1",
+      }),
+      expect.objectContaining({
+        type: "buy",
+        symbol: "AMZN",
+        assetType: "stock",
+        quantity: "1.42307692",
+        total: "150.00",
+      }),
+      expect.objectContaining({
+        type: "buy",
+        symbol: "XAG",
+        assetType: "metal",
+        quantity: "549.11934315",
+        total: "393.54",
+      }),
+      expect.objectContaining({
+        type: "reward",
+        symbol: "BEST",
+        assetType: "crypto",
+        quantity: "0.00869699",
+        id: "T1",
+      }),
+      expect.objectContaining({ type: "reward", symbol: "BTC", quantity: "0.0000052", id: "R1" }),
+      expect.objectContaining({ type: "sell", symbol: "FTSE100", assetType: "etf", quantity: "15", total: "129.17" }),
+      expect.objectContaining({ type: "withdrawal", symbol: "BTC", quantity: "0.005", id: "W1" }),
+      expect.objectContaining({ type: "fee", symbol: "BTC", quantity: "0.00006", id: "W1:fee" }),
+      expect.objectContaining({ type: "withdrawal", symbol: "EUR", quantity: "500.00", id: "W2" }),
+    ]);
+    expect(skipped).toEqual({
+      "Moves within Bitpanda (staking)": 1,
+      "Commodities (add them by hand)": 1,
+    });
+    // Its euros aren't booked either, so the cash balance needs correcting by hand.
+    expect(notes.join(" ")).toMatch(/1 purchase or sale of a commodity was left out/);
+  });
+
   it("Bybit Unified Trading Account: spot trades per second with the fee from the coin received; moves and futures left out", () => {
     const { id, rows, skipped, notes } = read(
       lines(
@@ -1343,6 +1428,15 @@ describe("importing a recognised export", () => {
         '"User_ID","UTC_Time","Account","Operation","Coin","Change","Remark"',
         '"1","2022-02-01 12:00:00","Spot","Transaction Buy","BTC","0.01000000",""',
         '"1","2022-02-01 12:00:00","Spot","Transaction Spend","USDT","-400.00000000",""',
+      ),
+      bitpanda: lines(
+        '"Venue: Bitpanda"',
+        '"Transaction ID","Timestamp","Transaction Type","In/Out","Amount Fiat","Fiat","Amount Asset","Asset","Asset market price","Asset market price currency","Asset class","Product ID","Fee","Fee asset","Spread","Spread Currency","Tax Fiat"',
+        "D1,2022-07-01T09:00:00+02:00,deposit,incoming,1000.00,EUR,-,EUR,-,-,Fiat,-,15.00,EUR,-,-,0.00",
+        "B1,2022-07-02T08:53:13+02:00,buy,outgoing,250.00,EUR,0.01329013,BTC,18810.95,EUR,Cryptocurrency,1,-,-,-,-,0.00",
+        "B2,2022-07-03T10:00:00+02:00,buy,outgoing,150.00,EUR,1.42307692,AMZN,105.41,EUR,Stock (derivative),73,-,-,0.15,EUR,0.00",
+        "B3,2022-07-04T10:00:00+02:00,buy,outgoing,393.54,EUR,549.11934315,XAG,0.72,EUR,Metal,29,-,-,-,-,0.00",
+        "T1,2022-07-05T00:00:00+02:00,transfer,incoming,0.00,EUR,0.00869699,BEST,0.34,EUR,Cryptocurrency,33,-,-,-,-,0.00",
       ),
       "bybit-uta": lines(
         "UID:100000001,Company Name:Bybit EU GmbH,Country:Austria",

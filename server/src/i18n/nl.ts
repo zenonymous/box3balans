@@ -571,6 +571,15 @@ export const NL: Record<string, string> = {
   "Futures and margin (no ownership of the coins)": "Futures en margin (geen bezit van de munten)",
   "Small balances converted to BNB": "Kleine saldi omgezet in BNB",
   "Moves within Binance (Earn, staking, savings)": "Verplaatsingen binnen Binance (Earn, staking, sparen)",
+  // import/formats/bitpanda.ts
+  "Bitpanda transaction history": "Bitpanda transactiegeschiedenis",
+  "Commodities (add them by hand)": "Grondstoffen (voeg die met de hand toe)",
+  "Moves within Bitpanda (staking)": "Verplaatsingen binnen Bitpanda (staking)",
+  "Deposit or withdrawal fee": "Kosten van storting of opname",
+  "{n} purchase or sale of a commodity was left out, and its euros with it: add the commodity by hand and correct the euro balance.":
+    "{n} aankoop of verkoop van een grondstof is weggelaten, en de euro's ervan ook: voeg de grondstof met de hand toe en corrigeer het eurosaldo.",
+  "{n} purchases or sales of commodities were left out, and their euros with them: add the commodities by hand and correct the euro balance.":
+    "{n} aankopen of verkopen van grondstoffen zijn weggelaten, en de euro's ervan ook: voeg de grondstoffen met de hand toe en corrigeer het eurosaldo.",
   // import/formats/bybit.ts
   "Bybit Unified Trading Account (asset changes)": "Bybit Unified Trading Account (saldowijzigingen)",
   "Bybit Funding account (asset changes)": "Bybit Funding-rekening (saldowijzigingen)",

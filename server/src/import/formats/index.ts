@@ -1,6 +1,7 @@
 import { tr } from "../../i18n/index.js";
 import { detectDelimiter, parseCsv } from "../parse.js";
 import { binance } from "./binance.js";
+import { bitpanda } from "./bitpanda.js";
 import { bitstamp } from "./bitstamp.js";
 import { bitvavo } from "./bitvavo.js";
 import { bux } from "./bux.js";
@@ -34,6 +35,7 @@ export const FORMATS: BrokerFormat[] = [
   krakenLedgers,
   cryptoCom,
   revolutCrypto,
+  bitpanda,
   bitstamp,
   binance,
   bybitUta,
