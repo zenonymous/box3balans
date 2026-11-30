@@ -8,7 +8,7 @@ import { coingeckoSearch } from "../prices/coingecko.js";
 import { MIGRATIONS, migrationOf } from "../prices/migrations.js";
 import { yahooQuote, yahooSearch } from "../prices/yahoo.js";
 import type { AssetRef, MetalCode } from "./types.js";
-import { tr } from "../i18n/index.js";
+import { msg, tr } from "../i18n/index.js";
 
 type Asset = typeof assets.$inferSelect;
 
@@ -134,7 +134,13 @@ export class AssetResolver {
   }
 
   async resolve(ref: AssetRef): Promise<Asset> {
-    const key = JSON.stringify(ref.kind === "security" ? [ref.kind, ref.isin ?? ref.symbol, ref.currency] : ref);
+    const key = JSON.stringify(
+      ref.kind === "security"
+        ? [ref.kind, ref.isin ?? ref.symbol, ref.currency]
+        : ref.kind === "metal"
+          ? [ref.kind, ref.symbol]
+          : ref,
+    );
     const hit = this.cache.get(key);
     if (hit) return hit;
     const asset =
@@ -160,7 +166,7 @@ export class AssetResolver {
       .from(assets)
       .where(and(eq(assets.priceSource, "metal"), eq(assets.priceRef, code)));
     if (row) return row;
-    const name = { XAU: "Gold", XAG: "Silver", XPT: "Platinum", XPD: "Palladium" }[code];
+    const name = { XAU: msg("Gold"), XAG: msg("Silver"), XPT: msg("Platinum"), XPD: msg("Palladium") }[code];
     return this.create({ assetClass: "metal", name, symbol: code, priceSource: "metal", priceRef: code, unit: "g" });
   }
 

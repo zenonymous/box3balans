@@ -79,7 +79,7 @@ export class Importer {
   private async preloadHistory(events: SyncEvent[]) {
     const ranges = new Map<string, { ref: AssetRef; from: string; to: string }>();
     const need = (ref: AssetRef, at: Date) => {
-      if (ref.kind !== "crypto") return;
+      if (ref.kind !== "crypto" && ref.kind !== "metal") return;
       const key = JSON.stringify(ref);
       const d = day(at);
       const r = ranges.get(key);

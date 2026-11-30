@@ -384,14 +384,9 @@ async function resolveAssets(
       out.set(r.key, { asset: chosen, overridden: true });
       continue;
     }
+    // Metals are the database's own gold, silver, platinum and palladium.
     if (r.ref.kind === "metal") {
-      const code = r.ref.symbol;
-      const [metal] = await db
-        .select()
-        .from(assets)
-        .where(and(eq(assets.priceSource, "metal"), eq(assets.priceRef, code)));
-      if (!metal) throw new Error(`Metal asset ${code} is missing`);
-      out.set(r.key, { asset: metal, overridden: false });
+      out.set(r.key, { asset: await resolver.resolve(r.ref), overridden: false });
       continue;
     }
     const cached = dryRun ? lookupCache.get(r.key) : undefined;

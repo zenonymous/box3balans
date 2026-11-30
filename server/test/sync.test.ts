@@ -301,6 +301,19 @@ describe("exchange connections", () => {
     t = await createTestApp({
       ...bitvavoRoutes(),
       [`${BP}/currencies`]: answer({ data: [{ id: "cur-eur", symbol: "EUR", name: "Euro" }] }),
+      "frankfurter.dev/v1/2023-12-28..2024-01-02": { rates: { "2024-01-02": { USD: 1.1 } } },
+      "query1.finance.yahoo.com/v8/finance/chart/GC%3DF": {
+        chart: {
+          result: [
+            {
+              meta: { currency: "USD" },
+              timestamp: [1704153600],
+              indicators: { quote: [{ close: [3110.34768] }] },
+            },
+          ],
+          error: null,
+        },
+      },
       [`${BP}/assets`]: answer({
         data: [
           { id: "a-btc", symbol: "BTC", name: "Bitcoin", type: "CRYPTO", group: "CRYPTOCOIN" },
@@ -312,7 +325,7 @@ describe("exchange connections", () => {
         data: [
           { currency_id: "cur-eur", balance: { value: "250.00", currency_id: "cur-eur" } },
           { asset_id: "a-btc", balance: { value: "0.01000000", asset_id: "a-btc" } },
-          { asset_id: "a-xau", balance: { value: "2.50000000", asset_id: "a-xau" } },
+          { asset_id: "a-xau", balance: { value: "3.50000000", asset_id: "a-xau" } },
         ],
       }),
       [`${BP}/operations`]: answer({
@@ -339,6 +352,12 @@ describe("exchange connections", () => {
               leg("t3b", "INCOMING", "2.50000000", { asset_id: "a-xau" }),
             ],
           },
+          // A gram of gold moved in from elsewhere: valued at that day's gold price.
+          {
+            operation_id: "o4",
+            operation_type: "DEPOSIT",
+            transactions: [leg("t4", "INCOMING", "1.00000000", { asset_id: "a-xau" })],
+          },
         ],
         has_next_page: false,
       }),
@@ -351,8 +370,13 @@ describe("exchange connections", () => {
     const { id } = json<{ id: number }>(res);
     const result = await connResult(id);
     expect(result.error).toBeUndefined();
-    expect(result.inserted).toBe(3);
+    expect(result.inserted).toBe(4);
     expect(result.mismatches).toEqual([]);
+    // 3110.34768 dollars an ounce is 100 dollars a gram, at 1.1 dollars a euro.
+    const moved = json<{ items: { type: string; quantity: string; price: string; currency: string }[] }>(
+      await t.api("GET", "/api/transactions"),
+    ).items.find((x) => x.type === "deposit" && x.quantity.startsWith("1"));
+    expect(Number(moved?.price)).toBeCloseTo(90.91, 1);
     // The gold is the database's own gold, counted in grams, not a new asset.
     const gold = json<{ symbol: string; unit: string; priceSource: string }[]>(
       await t.api("GET", "/api/assets"),

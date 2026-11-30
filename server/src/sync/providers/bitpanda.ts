@@ -3,6 +3,7 @@ import { D, type Decimal } from "../../lib/decimal.js";
 import { msg, tr, trn } from "../../i18n/index.js";
 import {
   type AssetRef,
+  isMetalCode,
   type Balance,
   type ExchangeProvider,
   ProviderError,
@@ -121,12 +122,12 @@ function refOf(amount: BpAmount | undefined, look: Lookup): AssetRef | "unsuppor
   if (!a) return null;
   const type = `${a.type ?? ""} ${a.group ?? ""}`.toUpperCase();
   if (type.includes("CRYPTO")) return { kind: "crypto", symbol: a.symbol.toUpperCase(), name: a.name };
+  // Precious metals, in grams on Bitpanda (as in its CSV export); before the ISIN, in case a metal has one.
+  const symbol = a.symbol.toUpperCase();
+  if (type.includes("METAL") && isMetalCode(symbol)) return { kind: "metal", symbol, name: a.name };
   // Shares and ETFs ("stocks" on Bitpanda): found by their ISIN.
   if (a.isin) return { kind: "security", symbol: a.symbol, isin: a.isin, currency: "EUR", name: a.name };
-  // Precious metals, in grams on Bitpanda (as in its CSV export). Commodities aren't mapped.
-  const symbol = a.symbol.toUpperCase();
-  if (type.includes("METAL") && (symbol === "XAU" || symbol === "XAG" || symbol === "XPT" || symbol === "XPD"))
-    return { kind: "metal", symbol, name: a.name };
+  // Commodities aren't mapped.
   return "unsupported";
 }
 
