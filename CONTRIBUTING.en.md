@@ -48,7 +48,7 @@ npx prettier --check .    # or: npm run format
 
 The GitHub workflow does the same, checks the shell scripts with ShellCheck and the workflow itself with actionlint, and then builds the Docker image. If you have ShellCheck and actionlint installed (for example `brew install shellcheck actionlint`), run those two with `npm run lint:scripts`.
 
-Does the app change visibly? Then remake the screenshots in the README: start the demo (`npm run demo`) and run `npm run screenshots`. That needs Chrome, Chromium, Brave or Edge.
+Does the app change visibly? Then remake the screenshots in the README: start the demo (`npm run demo`) and run `npm run screenshots`. That needs Chrome, Chromium, Brave or Edge. With a release the maintainer remakes them (and the website's) from the online demo, so they show the version number; see step 6 in [Releasing](docs/en/releasen.md).
 
 ## Agreements
 

@@ -2,9 +2,9 @@ import type { z } from "zod";
 import type { FetchFn } from "../lib/http.js";
 
 /** Gold, silver, platinum and palladium. */
-export const METAL_CODES = ["XAU", "XAG", "XPT", "XPD"] as const;
-export type MetalCode = (typeof METAL_CODES)[number];
-export const isMetalCode = (s: string): s is MetalCode => (METAL_CODES as readonly string[]).includes(s);
+export const METAL_SYMBOLS = ["XAU", "XAG", "XPT", "XPD"] as const;
+export type MetalCode = (typeof METAL_SYMBOLS)[number];
+export const isMetalCode = (s: string): s is MetalCode => (METAL_SYMBOLS as readonly string[]).includes(s);
 
 /** How a provider identifies an asset, before it is matched to a row in `assets`. */
 export type AssetRef =

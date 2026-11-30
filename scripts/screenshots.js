@@ -46,22 +46,29 @@ const browser = await puppeteer.launch({
   userDataDir: fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "box3balans-shots-")),
   args: ["--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars"],
 });
-const settle = async () => {
-  await sleep(1500); // chart animations
-};
 const save = (file) =>
   console.log(`${path.relative(process.cwd(), file)}  ${Math.round(fs.statSync(file).size / 1024)} KB`);
+
+/**
+ * Opens a page of the demo at a viewport and waits for the charts to settle. With `file`, saves it
+ * as WebP; without, returns a PNG. `before` runs after loading (to scroll, say).
+ */
+async function shoot(page, viewport, urlPath, file, before) {
+  await page.setViewport({ deviceScaleFactor: 1, isMobile: false, hasTouch: false, ...viewport });
+  await page.goto(BASE + urlPath, { waitUntil: "networkidle0", timeout: 30_000 });
+  await sleep(1500); // chart animations
+  if (before) await before();
+  if (!file) return Buffer.from(await page.screenshot({ type: "png" }));
+  await page.screenshot({ path: file, type: "webp", quality: 80 });
+  save(file);
+}
 
 /** The README's pages, light and dark. */
 async function readme(page) {
   for (const theme of ["light", "dark"]) {
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }]);
     for (const s of SHOTS) {
-      // 1280 px wide at 1.25×: 1600 px images, sharp at the README's width on high-density screens.
-      await page.setViewport({ width: 1280, height: s.height, deviceScaleFactor: 1.25 });
-      await page.goto(BASE + s.path, { waitUntil: "networkidle0", timeout: 30_000 });
-      await settle();
-      if (s.scrollTo) {
+      const scroll = async () => {
         await page.evaluate((text) => {
           const title = [...document.querySelectorAll("h1,h2,h3,[class*=font-semibold]")].find((e) =>
             e.textContent?.includes(text),
@@ -70,10 +77,15 @@ async function readme(page) {
           window.scrollBy(0, -16);
         }, s.scrollTo);
         await sleep(500);
-      }
-      const file = path.join(OUT, `${s.name}-${theme}.webp`);
-      await page.screenshot({ path: file, type: "webp", quality: 80 });
-      save(file);
+      };
+      // 1280 px wide at 1.25×: 1600 px images, sharp at the README's width on high-density screens.
+      await shoot(
+        page,
+        { width: 1280, height: s.height, deviceScaleFactor: 1.25 },
+        s.path,
+        path.join(OUT, `${s.name}-${theme}.webp`),
+        s.scrollTo ? scroll : undefined,
+      );
     }
   }
 }
@@ -85,26 +97,23 @@ async function readme(page) {
 async function site(page) {
   for (const theme of ["light", "dark"]) {
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }]);
-    await page.setViewport({ width: 1280, height: 840, deviceScaleFactor: 1.25 });
-    await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 30_000 });
-    await settle();
-    const desktop = path.join(OUT, `overzicht-${theme}.webp`);
-    await page.screenshot({ path: desktop, type: "webp", quality: 80 });
-    save(desktop);
-    await page.setViewport({ width: 390, height: 720, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 30_000 });
-    await settle();
-    const phone = path.join(OUT, `overzicht-mobiel-${theme}.webp`);
-    await page.screenshot({ path: phone, type: "webp", quality: 80 });
-    save(phone);
+    await shoot(
+      page,
+      { width: 1280, height: 840, deviceScaleFactor: 1.25 },
+      "/",
+      path.join(OUT, `overzicht-${theme}.webp`),
+    );
+    await shoot(
+      page,
+      { width: 390, height: 720, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+      "/",
+      path.join(OUT, `overzicht-mobiel-${theme}.webp`),
+    );
   }
 
   // The link preview: name and tagline on the left, the light overview cut off on the right.
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
-  await page.setViewport({ width: 1280, height: 840, deviceScaleFactor: 1 });
-  await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 30_000 });
-  await settle();
-  const shot = Buffer.from(await page.screenshot({ type: "png" })).toString("base64");
+  const shot = (await shoot(page, { width: 1280, height: 840 }, "/")).toString("base64");
   const icon = fs.readFileSync(path.resolve(siteDir, "favicon.svg")).toString("base64");
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
   await page.setContent(`<!doctype html><html><body style="margin:0;width:1200px;height:630px;overflow:hidden;

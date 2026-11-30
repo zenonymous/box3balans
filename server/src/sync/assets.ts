@@ -8,7 +8,8 @@ import { coingeckoSearch } from "../prices/coingecko.js";
 import { MIGRATIONS, migrationOf } from "../prices/migrations.js";
 import { yahooQuote, yahooSearch } from "../prices/yahoo.js";
 import type { AssetRef, MetalCode } from "./types.js";
-import { msg, tr } from "../i18n/index.js";
+import { tr } from "../i18n/index.js";
+import { builtinMetal } from "../db/seed.js";
 
 type Asset = typeof assets.$inferSelect;
 
@@ -166,8 +167,7 @@ export class AssetResolver {
       .from(assets)
       .where(and(eq(assets.priceSource, "metal"), eq(assets.priceRef, code)));
     if (row) return row;
-    const name = { XAU: msg("Gold"), XAG: msg("Silver"), XPT: msg("Platinum"), XPD: msg("Palladium") }[code];
-    return this.create({ assetClass: "metal", name, symbol: code, priceSource: "metal", priceRef: code, unit: "g" });
+    return this.create({ ...builtinMetal(code), currency: "EUR" });
   }
 
   private async create(values: typeof assets.$inferInsert): Promise<Asset> {

@@ -344,6 +344,10 @@ export const NL: Record<string, string> = {
     "{n} transactie van Bitpanda kon niet met zekerheid gelezen worden (geen datum, of meer dan één belegging aan één kant) en is overgeslagen.",
   "{n} Bitpanda operations couldn't be read for sure (no date, or more than one asset on a side) and were left out.":
     "{n} transacties van Bitpanda konden niet met zekerheid gelezen worden (geen datum, of meer dan één belegging aan één kant) en zijn overgeslagen.",
+  "{n} earlier metal purchase or sale was booked as money only, before Box3balans read metals at Bitpanda. To read it as metal, remove the connection under Connections together with its transactions, and connect again.":
+    "{n} eerdere aankoop of verkoop van metaal is alleen als geld geboekt, voordat Box3balans metalen bij Bitpanda inlas. Om hem als metaal in te lezen: verwijder de koppeling bij Koppelingen samen met haar transacties, en koppel opnieuw.",
+  "{n} earlier metal purchases or sales were booked as money only, before Box3balans read metals at Bitpanda. To read them as metal, remove the connection under Connections together with its transactions, and connect again.":
+    "{n} eerdere aankopen of verkopen van metaal zijn alleen als geld geboekt, voordat Box3balans metalen bij Bitpanda inlas. Om ze als metaal in te lezen: verwijder de koppeling bij Koppelingen samen met haar transacties, en koppel opnieuw.",
   "Commodities at Bitpanda aren't read ({symbols}); add them by hand.":
     "Grondstoffen bij Bitpanda worden niet ingelezen ({symbols}); voeg ze met de hand toe.",
   "Bitpanda shows no operations and no balances for this key. Check that it has the scopes Balances and Transaction.":

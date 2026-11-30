@@ -150,6 +150,11 @@ export interface Mapped {
   unread: number;
   /** Lines in commodities, which aren't mapped. */
   unsupported: Set<string>;
+  /**
+   * Per metal trade, the ids of its money lines: before metals were read, those were booked as
+   * withdrawals and deposits on their own (see `fetch`).
+   */
+  metalMoney: Map<string, string[]>;
 }
 
 interface Leg {
@@ -180,6 +185,7 @@ function sideOf(legs: Leg[], flow: "INCOMING" | "OUTGOING") {
 export function mapBitpandaOperations(ops: BpOperation[], look: Lookup): Mapped {
   const events: SyncEvent[] = [];
   const unsupported = new Set<string>();
+  const metalMoney = new Map<string, string[]>();
   let swaps = 0;
   let unread = 0;
   for (const op of ops) {
@@ -270,6 +276,11 @@ export function mapBitpandaOperations(ops: BpOperation[], look: Lookup): Mapped 
         swaps++;
         continue;
       }
+      if (gave.ref.kind === "metal" || got.ref.kind === "metal")
+        metalMoney.set(
+          id,
+          main.filter((l) => l.ref.kind === "fiat").map((l) => l.t.transaction_id),
+        );
       for (const f of fees.filter((x) => x.ref.kind !== "fiat"))
         events.push({
           kind: "fee",
@@ -318,7 +329,7 @@ export function mapBitpandaOperations(ops: BpOperation[], look: Lookup): Mapped 
       }
     }
   }
-  return { events, swaps, unread, unsupported };
+  return { events, swaps, unread, unsupported, metalMoney };
 }
 
 /** Looks up the assets and currencies the operations and the portfolio refer to. */
@@ -383,8 +394,22 @@ export const bitpanda: ExchangeProvider<Creds> = {
     const look = await lookup(c, ctx, ids);
 
     const mapped = mapBitpandaOperations(ops, look);
-    const known = await ctx.isKnown(mapped.events.map((e) => e.id));
-    const events = mapped.events.filter((e) => !known.has(e.id));
+    const moneyIds = [...mapped.metalMoney.values()].flat();
+    const known = await ctx.isKnown([...mapped.events.map((e) => e.id), ...moneyIds]);
+    // A metal trade whose money was booked before metals were read: booking it again would take the
+    // money twice, so it's left out (the connection can be made again to read it as metal).
+    const bookedBefore = new Set(
+      [...mapped.metalMoney].filter(([, ids]) => ids.some((id) => known.has(id))).map(([id]) => id),
+    );
+    const events = mapped.events.filter((e) => !known.has(e.id) && !bookedBefore.has(e.id));
+    if (bookedBefore.size)
+      warnings.push(
+        trn(
+          bookedBefore.size,
+          "{n} earlier metal purchase or sale was booked as money only, before Box3balans read metals at Bitpanda. To read it as metal, remove the connection under Connections together with its transactions, and connect again.",
+          "{n} earlier metal purchases or sales were booked as money only, before Box3balans read metals at Bitpanda. To read them as metal, remove the connection under Connections together with its transactions, and connect again.",
+        ),
+      );
     if (mapped.swaps)
       warnings.push(
         trn(

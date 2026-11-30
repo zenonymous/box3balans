@@ -34,6 +34,10 @@ export async function seed(db: DB): Promise<void> {
 
 export const METAL_CODES = { gold: "XAU", silver: "XAG", platinum: "XPT", palladium: "XPD" } as const;
 
+/** The built-in row of a precious metal, counted in grams (as `seed` makes it). */
+export const builtinMetal = (code: "XAU" | "XAG" | "XPT" | "XPD") =>
+  builtins.find((b) => b.priceSource === "metal" && b.priceRef === code)!;
+
 /** One of the reference assets every installation has (metals, the euro). */
 export const isBuiltin = (a: { priceSource: string; priceRef: string | null }) =>
   builtins.some((b) => b.priceSource === a.priceSource && b.priceRef === a.priceRef);

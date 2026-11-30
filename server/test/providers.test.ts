@@ -1,6 +1,6 @@
 import { generateKeyPairSync, verify } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type BpOperation, type Lookup, mapBitpandaOperations } from "../src/sync/providers/bitpanda.js";
+import { type BpOperation, type Lookup, bitpanda, mapBitpandaOperations } from "../src/sync/providers/bitpanda.js";
 import { bitvavoSignature, mapBitvavoHistory, mapBitvavoItem } from "../src/sync/providers/bitvavo.js";
 import { coinbase, coinbaseJwt, mapCoinbaseTx, mapCoinbaseTxs } from "../src/sync/providers/coinbase.js";
 import { parseFlexStatement, parseIbDate } from "../src/sync/providers/ibkr.js";
@@ -636,6 +636,56 @@ describe("Bitpanda", () => {
     expect(events[3]).toMatchObject({ note: "commodity trade" });
     expect([...unsupported]).toEqual(["OIL"]);
     expect(unread).toBe(2);
+  });
+});
+
+describe("Bitpanda after the update that reads metals", () => {
+  // A gold purchase synced before metals were read became a euro withdrawal under the euro line's id.
+  // Read again (the week of overlap), it must not come in a second time as a purchase.
+  it("leaves out a metal purchase whose euros were booked before, and says how to read it as metal", async () => {
+    const op = {
+      operation_id: "g1",
+      operation_type: "TRADE",
+      transactions: [
+        {
+          transaction_id: "g1a",
+          flow: "OUTGOING",
+          credited_at: "2025-03-01T10:00:00Z",
+          asset_amount: { value: "250.00", currency_id: "cur-eur" },
+          trade: { trade_id: "trg1" },
+        },
+        {
+          transaction_id: "g1b",
+          flow: "INCOMING",
+          credited_at: "2025-03-01T10:00:00Z",
+          asset_amount: { value: "2.50", asset_id: "a-xau" },
+        },
+      ],
+    };
+    const routes: Record<string, unknown> = {
+      "/v1/operations": { data: [op], has_next_page: false },
+      "/v1/portfolio": { data: [] },
+      "/v1/currencies": { data: [{ id: "cur-eur", symbol: "EUR" }] },
+      "/v1/assets": { data: [{ id: "a-xau", symbol: "XAU", name: "Gold", type: "METAL", group: "METAL" }] },
+    };
+    const ctx = (known: string[]) => ({
+      fetchFn: (async (url: string) =>
+        Response.json(routes[Object.keys(routes).find((k) => url.includes(k))!])) as typeof fetch,
+      cursor: { newest: "2025-03-02T00:00:00Z" },
+      isKnown: async (ids: string[]) => new Set(ids.filter((id) => known.includes(id))),
+      sleep: async () => {},
+    });
+    const creds = { apiKey: "bp-key-0123456789abcdef" };
+
+    const before = await bitpanda.fetch(creds, ctx(["g1a"]));
+    expect(before.events).toEqual([]);
+    expect(before.warnings.join(" ")).toMatch(/1 earlier metal purchase or sale .* remove the connection/);
+
+    // A new connection reads it as gold.
+    const fresh = await bitpanda.fetch(creds, ctx([]));
+    expect(fresh.events).toEqual([
+      expect.objectContaining({ id: "trg1", asset: { kind: "metal", symbol: "XAU", name: "Gold" } }),
+    ]);
   });
 });
 
