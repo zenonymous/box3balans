@@ -585,8 +585,8 @@ describe("broker exports", () => {
       lines(
         // Six lines about the account above the header row.
         '"Disclaimer: All data is without guarantee, errors and changes are reserved."',
-        '"Jan Jansen, 01.01.1980"',
-        '"jan@example.com"',
+        '"Name, 01.01.1970"',
+        '"user@example.com"',
         '"Account opened at: 2021-01-01T10:00:00+01:00"',
         '"Venue: Bitpanda"',
         '"Reported by Bitpanda GmbH"',
@@ -660,7 +660,40 @@ describe("broker exports", () => {
       "Commodities (add them by hand)": 1,
     });
     // Its euros aren't booked either, so the cash balance needs correcting by hand.
-    expect(notes.join(" ")).toMatch(/1 purchase or sale of a commodity was left out/);
+    expect(notes.join(" ")).toMatch(/1 purchase or sale of a commodity or other product was left out/);
+  });
+
+  it("Bitpanda history with Fee percent: metals and stocks keep their kind when moved, a fee in euros on the trade, euro transfers not a reward", () => {
+    const { rows, skipped, notes } = read(
+      lines(
+        '"Venue: Bitpanda"',
+        '"Transaction ID","Timestamp","Transaction Type","In/Out","Amount Fiat","Fiat","Amount Asset","Asset","Asset market price","Asset market price currency","Asset class","Product ID","Fee","Fee asset","Fee percent","Spread","Spread Currency","Tax Fiat"',
+        "B1,2023-03-01T10:00:00+01:00,buy,outgoing,100.00,EUR,1.5,XAU,60.00,EUR,Metal,28,1.00,EUR,1.00,-,-,0.00",
+        // Gold sent out of Bitpanda, a share received for nothing, and a price quoted in dollars.
+        "W1,2023-03-02T10:00:00+01:00,withdrawal,outgoing,0.00,EUR,0.5,XAU,60.00,EUR,Metal,28,-,-,-,-,-,0.00",
+        "T1,2023-03-03T10:00:00+01:00,transfer,incoming,0.00,EUR,0.1,AMZN,100.00,EUR,Stock (derivative),73,-,-,-,-,-,0.00",
+        "B2,2023-03-04T10:00:00+01:00,buy,outgoing,50.00,EUR,0.001,BTC,52000.00,USD,Cryptocurrency,1,-,-,-,-,-,0.00",
+        // Euros arriving by transfer (not a reward), and a product Box3balans doesn't know.
+        "T2,2023-03-05T10:00:00+01:00,transfer,incoming,20.00,EUR,-,EUR,-,-,Fiat,-,-,-,-,-,-,0.00",
+        "X1,2023-03-06T10:00:00+01:00,buy,outgoing,30.00,EUR,2,BCI5,15.00,EUR,Crypto index,500,-,-,-,-,-,0.00",
+      ),
+    );
+    expect(rows).toEqual([
+      expect.objectContaining({
+        type: "buy",
+        symbol: "XAU",
+        assetType: "metal",
+        total: "100.00",
+        fee: "1.00",
+        price: "60.00",
+      }),
+      expect.objectContaining({ type: "withdrawal", symbol: "XAU", assetType: "metal", quantity: "0.5" }),
+      expect.objectContaining({ type: "reward", symbol: "AMZN", assetType: "stock", quantity: "0.1" }),
+      expect.objectContaining({ type: "buy", symbol: "BTC", total: "50.00", price: undefined }),
+    ]);
+    expect(rows.filter((r) => r.type === "fee")).toEqual([]);
+    expect(skipped).toEqual({ "Other kinds: transfer": 1, "Other products: Crypto index": 1 });
+    expect(notes.join(" ")).toMatch(/1 purchase or sale of a commodity or other product was left out/);
   });
 
   it("Bybit Unified Trading Account: spot trades per second with the fee from the coin received; moves and futures left out", () => {

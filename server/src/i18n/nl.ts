@@ -576,10 +576,11 @@ export const NL: Record<string, string> = {
   "Commodities (add them by hand)": "Grondstoffen (voeg die met de hand toe)",
   "Moves within Bitpanda (staking)": "Verplaatsingen binnen Bitpanda (staking)",
   "Deposit or withdrawal fee": "Kosten van storting of opname",
-  "{n} purchase or sale of a commodity was left out, and its euros with it: add the commodity by hand and correct the euro balance.":
-    "{n} aankoop of verkoop van een grondstof is weggelaten, en de euro's ervan ook: voeg de grondstof met de hand toe en corrigeer het eurosaldo.",
-  "{n} purchases or sales of commodities were left out, and their euros with them: add the commodities by hand and correct the euro balance.":
-    "{n} aankopen of verkopen van grondstoffen zijn weggelaten, en de euro's ervan ook: voeg de grondstoffen met de hand toe en corrigeer het eurosaldo.",
+  "Other products: {kind}": "Andere producten: {kind}",
+  "{n} purchase or sale of a commodity or other product was left out, and its euros with it: add it by hand and correct the euro balance.":
+    "{n} aankoop of verkoop van een grondstof of ander product is weggelaten, en de euro's ervan ook: voeg die met de hand toe en corrigeer het eurosaldo.",
+  "{n} purchases or sales of commodities or other products were left out, and their euros with them: add them by hand and correct the euro balance.":
+    "{n} aankopen of verkopen van grondstoffen of andere producten zijn weggelaten, en de euro's ervan ook: voeg die met de hand toe en corrigeer het eurosaldo.",
   // import/formats/bybit.ts
   "Bybit Unified Trading Account (asset changes)": "Bybit Unified Trading Account (saldowijzigingen)",
   "Bybit Funding account (asset changes)": "Bybit Funding-rekening (saldowijzigingen)",
