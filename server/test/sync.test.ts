@@ -302,13 +302,17 @@ describe("exchange connections", () => {
       ...bitvavoRoutes(),
       [`${BP}/currencies`]: answer({ data: [{ id: "cur-eur", symbol: "EUR", name: "Euro" }] }),
       [`${BP}/assets`]: answer({
-        data: [{ id: "a-btc", symbol: "BTC", name: "Bitcoin", type: "CRYPTO", group: "CRYPTOCOIN" }],
+        data: [
+          { id: "a-btc", symbol: "BTC", name: "Bitcoin", type: "CRYPTO", group: "CRYPTOCOIN" },
+          { id: "a-xau", symbol: "XAU", name: "Gold", type: "METAL", group: "METAL" },
+        ],
         has_next_page: false,
       }),
       [`${BP}/portfolio`]: answer({
         data: [
-          { currency_id: "cur-eur", balance: { value: "500.00", currency_id: "cur-eur" } },
+          { currency_id: "cur-eur", balance: { value: "250.00", currency_id: "cur-eur" } },
           { asset_id: "a-btc", balance: { value: "0.01000000", asset_id: "a-btc" } },
+          { asset_id: "a-xau", balance: { value: "2.50000000", asset_id: "a-xau" } },
         ],
       }),
       [`${BP}/operations`]: answer({
@@ -326,6 +330,15 @@ describe("exchange connections", () => {
               leg("t2b", "INCOMING", "0.01000000", { asset_id: "a-btc" }),
             ],
           },
+          // Gold, in grams.
+          {
+            operation_id: "o3",
+            operation_type: "TRADE",
+            transactions: [
+              leg("t3a", "OUTGOING", "250.00", { currency_id: "cur-eur" }, { trade: { trade_id: "tr3" } }),
+              leg("t3b", "INCOMING", "2.50000000", { asset_id: "a-xau" }),
+            ],
+          },
         ],
         has_next_page: false,
       }),
@@ -338,8 +351,13 @@ describe("exchange connections", () => {
     const { id } = json<{ id: number }>(res);
     const result = await connResult(id);
     expect(result.error).toBeUndefined();
-    expect(result.inserted).toBe(2);
+    expect(result.inserted).toBe(3);
     expect(result.mismatches).toEqual([]);
+    // The gold is the database's own gold, counted in grams, not a new asset.
+    const gold = json<{ symbol: string; unit: string; priceSource: string }[]>(
+      await t.api("GET", "/api/assets"),
+    ).filter((a) => a.symbol === "XAU");
+    expect(gold).toEqual([expect.objectContaining({ unit: "g", priceSource: "metal" })]);
     // The key goes to Bitpanda and nowhere else.
     expect(sentTo.length).toBeGreaterThan(0);
     expect(new Set(sentTo)).toEqual(new Set(["api.public.bitpanda.com with key"]));

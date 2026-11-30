@@ -7,7 +7,7 @@ import { bitvavoAssetNames, bitvavoEurMarkets } from "../prices/bitvavo.js";
 import { coingeckoSearch } from "../prices/coingecko.js";
 import { MIGRATIONS, migrationOf } from "../prices/migrations.js";
 import { yahooQuote, yahooSearch } from "../prices/yahoo.js";
-import type { AssetRef } from "./types.js";
+import type { AssetRef, MetalCode } from "./types.js";
 import { tr } from "../i18n/index.js";
 
 type Asset = typeof assets.$inferSelect;
@@ -140,15 +140,28 @@ export class AssetResolver {
     const asset =
       ref.kind === "fiat"
         ? await this.fiat(ref.currency)
-        : ref.kind === "security"
-          ? await this.security(ref)
-          : ref.contract && ref.chain
-            ? await this.token(ref)
-            : ref.coingeckoId
-              ? await this.byCoingeckoId(ref.coingeckoId, ref.symbol, ref.name)
-              : await this.crypto(ref.symbol, ref.venue);
+        : ref.kind === "metal"
+          ? await this.metal(ref.symbol)
+          : ref.kind === "security"
+            ? await this.security(ref)
+            : ref.contract && ref.chain
+              ? await this.token(ref)
+              : ref.coingeckoId
+                ? await this.byCoingeckoId(ref.coingeckoId, ref.symbol, ref.name)
+                : await this.crypto(ref.symbol, ref.venue);
     this.cache.set(key, asset);
     return asset;
+  }
+
+  /** The precious metal's asset (made when the database is set up), counted in grams. */
+  private async metal(code: MetalCode): Promise<Asset> {
+    const [row] = await this.db
+      .select()
+      .from(assets)
+      .where(and(eq(assets.priceSource, "metal"), eq(assets.priceRef, code)));
+    if (row) return row;
+    const name = { XAU: "Gold", XAG: "Silver", XPT: "Platinum", XPD: "Palladium" }[code];
+    return this.create({ assetClass: "metal", name, symbol: code, priceSource: "metal", priceRef: code, unit: "g" });
   }
 
   private async create(values: typeof assets.$inferInsert): Promise<Asset> {

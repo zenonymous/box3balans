@@ -11,7 +11,9 @@ function eventRows(e: SyncEvent): TemplateRow[] | "crypto-quote" {
       ? { symbol: a.currency, assetType: "cash" }
       : a.kind === "crypto"
         ? { symbol: a.symbol, assetType: "crypto" }
-        : { symbol: a.symbol, isin: a.isin };
+        : a.kind === "metal"
+          ? { symbol: a.symbol, assetType: "metal" }
+          : { symbol: a.symbol, isin: a.isin };
   switch (e.kind) {
     case "trade": {
       if (!e.quote) return [];

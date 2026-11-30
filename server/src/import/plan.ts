@@ -9,7 +9,7 @@ import { localDay } from "../lib/time.js";
 import type { FxService } from "../prices/fx.js";
 import { HistoryService } from "../prices/history.js";
 import { AssetResolver, isFiat } from "../sync/assets.js";
-import type { AssetRef } from "../sync/types.js";
+import type { AssetRef, MetalCode } from "../sync/types.js";
 import { type CsvType, type Field, type Mapping, knownType } from "./mapping.js";
 import {
   type DateOrder,
@@ -113,7 +113,7 @@ export interface ParsedRow {
   type: CsvType;
   kind: Kind;
   key: string;
-  ref: AssetRef | { kind: "metal"; code: string };
+  ref: AssetRef;
   quantity: Decimal;
   price: Decimal | null;
   currency: string;
@@ -126,7 +126,7 @@ export interface ParsedRow {
 
 class RowError extends Error {}
 
-export const METALS: Record<string, string> = {
+export const METALS: Record<string, MetalCode> = {
   gold: "XAU",
   goud: "XAU",
   xau: "XAU",
@@ -270,7 +270,7 @@ function parseRows(
           throw new RowError(
             tr("“{value}” isn't gold, silver, platinum or palladium", { value: symbol || name || "" }),
           );
-        ref = { kind: "metal", code };
+        ref = { kind: "metal", symbol: code };
         key = `metal:${code}`;
       } else if (kind === "crypto") {
         const sym = (symbol || name || "").toUpperCase();
@@ -385,7 +385,7 @@ async function resolveAssets(
       continue;
     }
     if (r.ref.kind === "metal") {
-      const code = r.ref.code;
+      const code = r.ref.symbol;
       const [metal] = await db
         .select()
         .from(assets)

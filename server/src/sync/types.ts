@@ -2,6 +2,9 @@ import type { z } from "zod";
 import type { FetchFn } from "../lib/http.js";
 
 /** How a provider identifies an asset, before it is matched to a row in `assets`. */
+/** Gold, silver, platinum and palladium. */
+export type MetalCode = "XAU" | "XAG" | "XPT" | "XPD";
+
 export type AssetRef =
   | {
       kind: "crypto";
@@ -16,6 +19,8 @@ export type AssetRef =
       venue?: "bitvavo";
     }
   | { kind: "fiat"; currency: string }
+  // Gold, silver, platinum or palladium in grams.
+  | { kind: "metal"; symbol: MetalCode; name?: string }
   | {
       kind: "security";
       isin?: string;

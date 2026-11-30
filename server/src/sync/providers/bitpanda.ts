@@ -123,12 +123,21 @@ function refOf(amount: BpAmount | undefined, look: Lookup): AssetRef | "unsuppor
   if (type.includes("CRYPTO")) return { kind: "crypto", symbol: a.symbol.toUpperCase(), name: a.name };
   // Shares and ETFs ("stocks" on Bitpanda): found by their ISIN.
   if (a.isin) return { kind: "security", symbol: a.symbol, isin: a.isin, currency: "EUR", name: a.name };
-  // Metals and commodities (in grams on Bitpanda) aren't mapped yet.
+  // Precious metals, in grams on Bitpanda (as in its CSV export). Commodities aren't mapped.
+  const symbol = a.symbol.toUpperCase();
+  if (type.includes("METAL") && (symbol === "XAU" || symbol === "XAG" || symbol === "XPT" || symbol === "XPD"))
+    return { kind: "metal", symbol, name: a.name };
   return "unsupported";
 }
 
 const keyOf = (r: AssetRef): string =>
-  r.kind === "fiat" ? `fiat:${r.currency}` : r.kind === "crypto" ? r.symbol : (r.isin ?? r.symbol);
+  r.kind === "fiat"
+    ? `fiat:${r.currency}`
+    : r.kind === "crypto"
+      ? r.symbol
+      : r.kind === "metal"
+        ? `metal:${r.symbol}`
+        : (r.isin ?? r.symbol);
 // Only clear income: getting staked coins back (unstaking) is not a reward.
 const REWARD = /reward|interest|airdrop|bonus|cashback/i;
 
@@ -138,7 +147,7 @@ export interface Mapped {
   swaps: number;
   /** Operations that couldn't be read for sure: no date, or more than one asset on a side. */
   unread: number;
-  /** Lines in metals or commodities, which aren't mapped yet. */
+  /** Lines in commodities, which aren't mapped. */
   unsupported: Set<string>;
 }
 
@@ -164,8 +173,8 @@ function sideOf(legs: Leg[], flow: "INCOMING" | "OUTGOING") {
  * an asset is a purchase, an asset for money a sale; lines marked as a fee are kept apart (a fee in
  * money is part of the price, one in a coin its own line). Without a trade, a leg in is a deposit (a
  * reward when its type says so) and a leg out a withdrawal; two equal legs of one asset cancel out (a
- * move between Bitpanda's own wallets). In a trade of a metal, which isn't mapped yet, the money still
- * moves.
+ * move between Bitpanda's own wallets). In a trade of a commodity, which isn't mapped, the money
+ * still moves.
  */
 export function mapBitpandaOperations(ops: BpOperation[], look: Lookup): Mapped {
   const events: SyncEvent[] = [];
@@ -199,8 +208,8 @@ export function mapBitpandaOperations(ops: BpOperation[], look: Lookup): Mapped 
     });
 
     if (odd.length) {
-      // A metal bought or sold for money: the money moved; the metal is added by hand.
-      for (const l of legs.filter((x) => x.ref.kind === "fiat")) events.push(cash(l, "metal or commodity trade"));
+      // A commodity bought or sold for money: the money moved; the commodity is added by hand.
+      for (const l of legs.filter((x) => x.ref.kind === "fiat")) events.push(cash(l, "commodity trade"));
       continue;
     }
     const trade = op.transactions.find((t) => t.trade);
@@ -393,7 +402,7 @@ export const bitpanda: ExchangeProvider<Creds> = {
       );
     if (mapped.unsupported.size)
       warnings.push(
-        tr("Metals and commodities at Bitpanda aren't read yet ({symbols}); add them by hand.", {
+        tr("Commodities at Bitpanda aren't read ({symbols}); add them by hand.", {
           symbols: [...mapped.unsupported].sort().join(", "),
         }),
       );
@@ -422,7 +431,7 @@ export const bitpanda: ExchangeProvider<Creds> = {
       .at(-1);
     return {
       events,
-      // Metals are left out of both, so the balances can still be compared.
+      // Commodities are left out of both, so the balances can still be compared.
       balances,
       balanceScope: "all",
       cursor: { newest: newest ?? ctx.cursor?.newest ?? null },

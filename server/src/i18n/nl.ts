@@ -344,8 +344,8 @@ export const NL: Record<string, string> = {
     "{n} transactie van Bitpanda kon niet met zekerheid gelezen worden (geen datum, of meer dan één belegging aan één kant) en is overgeslagen.",
   "{n} Bitpanda operations couldn't be read for sure (no date, or more than one asset on a side) and were left out.":
     "{n} transacties van Bitpanda konden niet met zekerheid gelezen worden (geen datum, of meer dan één belegging aan één kant) en zijn overgeslagen.",
-  "Metals and commodities at Bitpanda aren't read yet ({symbols}); add them by hand.":
-    "Metalen en grondstoffen bij Bitpanda worden nog niet ingelezen ({symbols}); voeg ze met de hand toe.",
+  "Commodities at Bitpanda aren't read ({symbols}); add them by hand.":
+    "Grondstoffen bij Bitpanda worden niet ingelezen ({symbols}); voeg ze met de hand toe.",
   "Bitpanda shows no operations and no balances for this key. Check that it has the scopes Balances and Transaction.":
     "Bitpanda toont voor deze sleutel geen transacties en geen saldi. Controleer of hij de rechten Balances en Transaction heeft.",
   // sync/providers/ibkr.ts

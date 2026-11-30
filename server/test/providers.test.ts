@@ -541,6 +541,7 @@ describe("Bitpanda", () => {
       ["reward", "t4", "", "0.001"],
       ["withdrawal", "t5", "", "0.005"],
       ["fee", "t5:fee", "", "0.00001"],
+      ["deposit", "t8", "", "1"],
       ["trade", "tr9", "buy", "0.25"],
     ]);
     expect(events[1]).toMatchObject({
@@ -550,20 +551,24 @@ describe("Bitpanda", () => {
     });
     expect(events[2]).toMatchObject({ quote: { amount: "240", currency: "EUR" } });
     // A share, found by its ISIN.
-    expect(events[6]).toMatchObject({ asset: { kind: "security", isin: "US5949181045", symbol: "MSFT" } });
-    // BTC for ETH has no value in money; gold isn't mapped yet.
+    expect(events[7]).toMatchObject({ asset: { kind: "security", isin: "US5949181045", symbol: "MSFT" } });
+    // Gold in grams.
+    expect(events[6]).toMatchObject({ asset: { kind: "metal", symbol: "XAU" } });
+    // BTC for ETH has no value in money.
     expect(swaps).toBe(1);
-    expect([...unsupported]).toEqual(["XAU"]);
+    expect([...unsupported]).toEqual([]);
   });
 
-  it("keeps fee lines apart, books the money of a metal trade, and leaves out what it can't read", () => {
+  it("keeps fee lines apart, buys gold in grams, books the money of a commodity trade, and leaves out what it can't read", () => {
     const XAU = { asset_id: "a-xau" };
+    const OIL = { asset_id: "a-oil" };
     const BEST = { asset_id: "a-best" };
     const withBest: Lookup = {
       ...look,
       assets: new Map([
         ...look.assets,
         ["a-best", { id: "a-best", symbol: "BEST", type: "CRYPTO", group: "CRYPTOCOIN" }],
+        ["a-oil", { id: "a-oil", symbol: "OIL", name: "Oil", type: "COMMODITY", group: "COMMODITY" }],
       ]),
     };
     const { events, unread, unsupported } = mapBitpandaOperations(
@@ -578,13 +583,22 @@ describe("Bitpanda", () => {
             leg("f1d", "INCOMING", "0.00100000", BTC),
           ],
         },
-        // Gold for euros: the euros still leave; the gold is added by hand.
+        // Gold for euros, in grams.
         {
           operation_id: "g1",
           operation_type: "TRADE",
           transactions: [
             leg("g1a", "OUTGOING", "250.00", EUR, { trade: { trade_id: "trg1" } }),
             leg("g1b", "INCOMING", "2.50", XAU),
+          ],
+        },
+        // Oil for euros: the euros still leave; the oil is added by hand.
+        {
+          operation_id: "c1",
+          operation_type: "TRADE",
+          transactions: [
+            leg("c1a", "OUTGOING", "50.00", EUR, { trade: { trade_id: "trc1" } }),
+            leg("c1b", "INCOMING", "10", OIL),
           ],
         },
         // No date anywhere.
@@ -609,12 +623,18 @@ describe("Bitpanda", () => {
     expect(events.map((e) => [e.kind, e.id, qty(e)])).toEqual([
       ["trade", "trf1", "0.001"],
       ["fee", "f1c", "0.5"],
-      ["withdrawal", "g1a", "250"],
+      ["trade", "trg1", "2.5"],
+      ["withdrawal", "c1a", "50"],
     ]);
     // The euro fee is part of what was paid.
     expect(events[0]).toMatchObject({ quote: { amount: "101.49", currency: "EUR" }, feeQuote: "1.49" });
-    expect(events[2]).toMatchObject({ note: "metal or commodity trade" });
-    expect([...unsupported]).toEqual(["XAU"]);
+    expect(events[2]).toMatchObject({
+      side: "buy",
+      asset: { kind: "metal", symbol: "XAU" },
+      quote: { amount: "250", currency: "EUR" },
+    });
+    expect(events[3]).toMatchObject({ note: "commodity trade" });
+    expect([...unsupported]).toEqual(["OIL"]);
     expect(unread).toBe(2);
   });
 });
