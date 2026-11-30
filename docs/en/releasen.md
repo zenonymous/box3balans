@@ -41,6 +41,15 @@ Versions follow [semantic versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
 4. After that the **Release files** workflow attaches the source code, the SBOM and the checksums with their signatures to the release (see [SECURITY.md](../../SECURITY.md#verifying-downloads)); for an earlier release you start it by hand, with the tag.
 5. The **Online demo** workflow puts the [online demo](https://box3balans.nl/demo/) of this version in `demo/` on the `gh-pages` branch ([ADR 0010](adr/0010-online-demo-zonder-server.md)). It also runs on 1 January, so the years in the demo move along, and can be started by hand (**Actions → Online demo → Run workflow**); it always builds the newest release.
+6. **Update the website and the screenshots**, with every release, once the online demo has the new version:
+   - **Text:** read the [landing page](https://box3balans.nl/) (`index.html` on `gh-pages`) next to the README. Are the connections, the example exports, the wallets, the FAQ (especially the plans for box 3) and the installation still right? When something changes, set the date in `sitemap.xml` to today.
+   - **Screenshots:** take them again from the online demo, so they show the version number. For the website, in a checkout of `gh-pages`:
+
+     ```bash
+     BASE_URL=https://box3balans.nl/demo npm run screenshots -- site <folder with gh-pages>
+     ```
+
+     That makes `img/overzicht-*.webp` (wide and at phone width, light and dark) and `img/og.jpg` (the link preview). For the README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (into `docs/images/`). Look at them before committing; without Chrome, set `CHROME_PATH` to Brave, Chromium or Edge.
 
 ## App catalogues
 

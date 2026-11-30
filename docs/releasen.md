@@ -41,6 +41,15 @@ Versies volgen [semantic versioning](https://semver.org/lang/nl/): `MAJOR.MINOR.
 
 4. Daarna hangt de workflow **Release files** de broncode, de SBOM en de checksums met hun handtekeningen aan de release (zie [SECURITY.md](../SECURITY.md#downloads-controleren)); voor een eerdere release start je hem met de hand, met de tag.
 5. De workflow **Online demo** zet de [online demo](https://box3balans.nl/demo/) van deze versie in `demo/` op de branch `gh-pages` ([ADR 0010](adr/0010-online-demo-zonder-server.md)). Hij draait ook op 1 januari, zodat de jaren in de demo meegaan, en kan met de hand (**Actions → Online demo → Run workflow**); hij bouwt altijd de nieuwste release.
+6. **De website en de schermafbeeldingen bijwerken**, bij elke release, nadat de online demo de nieuwe versie heeft:
+   - **Tekst:** lees de [landingspagina](https://box3balans.nl/) (`index.html` op `gh-pages`) naast de README. Kloppen de koppelingen, de voorbeelden van exports, de wallets, de veelgestelde vragen (vooral de plannen voor box 3) en de installatie nog? Zet bij een wijziging de datum in `sitemap.xml` op vandaag.
+   - **Schermafbeeldingen:** maak ze opnieuw van de online demo, zodat ze het versienummer tonen. Voor de website, in een checkout van `gh-pages`:
+
+     ```bash
+     BASE_URL=https://box3balans.nl/demo npm run screenshots -- site <map met gh-pages>
+     ```
+
+     Dat maakt `img/overzicht-*.webp` (breed en op telefoonbreedte, licht en donker) en `img/og.jpg` (de linkvoorvertoning). Voor de README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (naar `docs/images/`). Bekijk ze voor je ze commit; zonder Chrome zet je `CHROME_PATH` naar Brave, Chromium of Edge.
 
 ## App-catalogi
 
