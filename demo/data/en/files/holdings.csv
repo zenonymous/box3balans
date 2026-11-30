@@ -1,11 +1,11 @@
 ﻿Asset,Symbol,Class,Account,Quantity,Unit,Price EUR,Value EUR,Cost EUR
-Bitcoin,BTC,crypto,Bitvavo,0.15,unit,95435.170000,14315.28,3214.67
-Bitcoin,BTC,crypto,Ledger,0.2999,unit,95435.170000,28621.01,6429.33
-iShares Core MSCI World UCITS ETF,IWDA,etf,DEGIRO,220,unit,114.480000,25185.60,18011.00
-Gold (physical),XAU,metal,Kluis thuis,92.487762,g,112.580000,10412.27,5340.00
-Ethereum,ETH,crypto,Bitvavo,2.542,unit,3665.540000,9317.80,4265.30
-Gold (vaulted),XAU,metal,Goldrepublic,50,g,112.580000,5629.00,2905.00
-ASML Holding,ASML,stock,DEGIRO,5,unit,864.410000,4322.05,3251.25
+Bitcoin,BTC,crypto,Bitvavo,0.15,unit,95657.820000,14348.67,3214.67
+Bitcoin,BTC,crypto,Ledger,0.2999,unit,95657.820000,28687.78,6429.33
+iShares Core MSCI World UCITS ETF,IWDA,etf,DEGIRO,220,unit,113.510000,24972.20,18011.00
+Gold (physical),XAU,metal,Kluis thuis,92.487762,g,112.630000,10416.90,5340.00
+Ethereum,ETH,crypto,Bitvavo,2.542,unit,3696.230000,9395.82,4265.30
+Gold (vaulted),XAU,metal,Goldrepublic,50,g,112.630000,5631.50,2905.00
+ASML Holding,ASML,stock,DEGIRO,5,unit,862.680000,4313.40,3251.25
 Euro,EUR,cash,Bitvavo,423,EUR,1.000000,423.00,423.00
 Euro,EUR,cash,DEGIRO,740.3,EUR,1.000000,740.30,740.30
-Silver (physical),XAG,metal,Kluis thuis,777.672225,g,1.474000,1146.29,720.00
+Silver (physical),XAG,metal,Kluis thuis,777.672225,g,1.478900,1150.10,720.00
