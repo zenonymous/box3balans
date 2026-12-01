@@ -49,7 +49,15 @@ Versies volgen [semantic versioning](https://semver.org/lang/nl/): `MAJOR.MINOR.
      BASE_URL=https://box3balans.nl/demo npm run screenshots -- site <map met gh-pages>
      ```
 
-     Dat maakt `img/overzicht-*.webp` (breed en op telefoonbreedte, licht en donker) en `img/og.jpg` (de linkvoorvertoning). Voor de README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (naar `docs/images/`). Bekijk ze voor je ze commit; zonder Chrome zet je `CHROME_PATH` naar Brave, Chromium of Edge.
+     Dat maakt `img/overzicht-*.webp` (breed en op telefoonbreedte, licht en donker) en `img/og.jpg` (de linkvoorvertoning). Voor de README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (naar `docs/images/`).
+
+     De korte opname (`docs/images/demo.gif` voor de README, `img/demo.mp4` en `img/demo-poster.webp` voor de website) maak je zo opnieuw; dat vraagt ook ffmpeg:
+
+     ```bash
+     BASE_URL=https://box3balans.nl/demo npm run demo-video -- site <map met gh-pages>
+     ```
+
+     Bekijk ze voor je ze commit; zonder Chrome zet je `CHROME_PATH` naar Brave, Chromium of Edge.
 
 ## App-catalogi
 

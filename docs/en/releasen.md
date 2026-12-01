@@ -49,7 +49,15 @@ Versions follow [semantic versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
      BASE_URL=https://box3balans.nl/demo npm run screenshots -- site <folder with gh-pages>
      ```
 
-     That makes `img/overzicht-*.webp` (wide and at phone width, light and dark) and `img/og.jpg` (the link preview). For the README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (into `docs/images/`). Look at them before committing; without Chrome, set `CHROME_PATH` to Brave, Chromium or Edge.
+     That makes `img/overzicht-*.webp` (wide and at phone width, light and dark) and `img/og.jpg` (the link preview). For the README: `BASE_URL=https://box3balans.nl/demo npm run screenshots` (into `docs/images/`).
+
+     The short recording (`docs/images/demo.gif` for the README, `img/demo.mp4` and `img/demo-poster.webp` for the website) is made again like this; it also needs ffmpeg:
+
+     ```bash
+     BASE_URL=https://box3balans.nl/demo npm run demo-video -- site <folder with gh-pages>
+     ```
+
+     Look at them before committing; without Chrome, set `CHROME_PATH` to Brave, Chromium or Edge.
 
 ## App catalogues
 

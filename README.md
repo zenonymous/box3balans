@@ -38,6 +38,10 @@ The full README in English is [README.en.md](README.en.md), and every document h
 
 Met de verzonnen gegevens van de [demo](#demo).
 
+**In twintig seconden:** het overzicht, box 3 met het werkelijk rendement voor de tegenbewijsregeling, en het resultaat.
+
+<img src="docs/images/demo.gif" alt="Een rondgang door de demo: het overzicht, dan box 3 met de forfaitaire berekening en het werkelijk rendement, dan het resultaat per jaar" width="800">
+
 **Box 3 over een jaar:** de forfaitaire berekening, en het werkelijk rendement voor de tegenbewijsregeling, met wat het je scheelt.
 
 <picture>

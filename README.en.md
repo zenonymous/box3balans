@@ -32,6 +32,10 @@ Box3balans keeps track of your **box 3** (the Dutch tax on savings and investmen
 
 With the made-up data of the [demo](#demo).
 
+**In twenty seconds:** the overview, box 3 with the actual return for the rebuttal scheme, and the result.
+
+<img src="docs/images/demo.gif" alt="A tour of the demo: the overview, then box 3 with the deemed-return calculation and the actual return, then the result per year" width="800">
+
 **Box 3 over a year:** the deemed-return calculation, and the actual return for the rebuttal scheme, with what it saves you.
 
 <picture>
