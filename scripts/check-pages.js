@@ -9,10 +9,8 @@
 //
 // Needs Chrome, Chromium, Brave or Edge (CHROME_PATH if it isn't found). BASE_URL points elsewhere.
 import fs from "node:fs";
-import path from "node:path";
-import puppeteer from "puppeteer-core";
+import { BASE, launchBrowser, sleep, tempDir } from "./browser.js";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:8082";
 const ALL = [
   "/",
   "/holdings",
@@ -40,18 +38,6 @@ const SCREENS = [
   { name: "phone", width: 375, height: 812, isMobile: true, hasTouch: true },
   { name: "desktop", width: 1280, height: 900 },
 ];
-
-const CANDIDATES = [
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-];
-const browserPath = process.env.CHROME_PATH ?? CANDIDATES.find((p) => fs.existsSync(p));
-if (!browserPath) throw new Error("No Chrome-like browser found; set CHROME_PATH");
 
 // Runs in the page: what sticks out.
 function inspect() {
@@ -103,12 +89,8 @@ function inspect() {
   return [...new Set(out)];
 }
 
-const browser = await puppeteer.launch({
-  executablePath: browserPath,
-  headless: true,
-  userDataDir: fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "box3balans-check-")),
-  args: ["--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars"],
-});
+const profile = tempDir("check");
+const browser = await launchBrowser(profile);
 let problems = 0;
 try {
   const page = await browser.newPage();
@@ -122,7 +104,7 @@ try {
       for (const p of PAGES) {
         errors = [];
         await page.goto(BASE + p, { waitUntil: "networkidle0", timeout: 30_000 });
-        await new Promise((r) => setTimeout(r, 700));
+        await sleep(700);
         const found = [...errors.map((e) => `console: ${e.slice(0, 160)}`), ...(await page.evaluate(inspect))];
         for (const f of found) console.log(`${p} (${screen.name}, ${theme}): ${f}`);
         problems += found.length;
@@ -131,6 +113,7 @@ try {
   }
 } finally {
   await browser.close();
+  fs.rmSync(profile, { recursive: true, force: true });
 }
 console.log(problems ? `${problems} problem(s).` : `All ${PAGES.length} pages look fine.`);
 process.exit(problems ? 1 : 0);

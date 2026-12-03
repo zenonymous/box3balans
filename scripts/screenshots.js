@@ -9,9 +9,8 @@
 // (BASE_URL=https://box3balans.nl/demo), so they show the version number instead of "dev".
 import fs from "node:fs";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+import { BASE, launchBrowser, reportSaved as save, sleep, tempDir } from "./browser.js";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:8082";
 const [mode, siteDir] = process.argv.slice(2);
 if (mode === "site" && !siteDir) throw new Error("Usage: screenshots.js site <folder with the landing page>");
 const OUT = mode === "site" ? path.resolve(siteDir, "img") : path.resolve(import.meta.dirname, "../docs/images");
@@ -23,31 +22,9 @@ const SHOTS = [
   { name: "edelmetaal", path: "/metals", height: 910 },
 ];
 
-const CANDIDATES = [
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-];
-const browserPath = process.env.CHROME_PATH ?? CANDIDATES.find((p) => fs.existsSync(p));
-if (!browserPath) throw new Error("No Chrome-like browser found; set CHROME_PATH");
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await puppeteer.launch({
-  executablePath: browserPath,
-  headless: true,
-  // A throwaway profile, so the browser's own profile is never touched.
-  userDataDir: fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "box3balans-shots-")),
-  args: ["--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars"],
-});
-const save = (file) =>
-  console.log(`${path.relative(process.cwd(), file)}  ${Math.round(fs.statSync(file).size / 1024)} KB`);
+const profile = tempDir("shots");
+const browser = await launchBrowser(profile);
 
 /**
  * Opens a page of the demo at a viewport and waits for the charts to settle. With `file`, saves it
@@ -140,4 +117,5 @@ try {
   await (mode === "site" ? site(page) : readme(page));
 } finally {
   await browser.close();
+  fs.rmSync(profile, { recursive: true, force: true });
 }
