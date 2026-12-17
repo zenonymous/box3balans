@@ -275,7 +275,8 @@ export function FuturePreviewCard() {
     <Card
       title={
         <span className="flex flex-wrap items-center gap-2">
-          {t("From 2029: tax on the actual return (preview)")} <Badge tone="warn">{t("not law yet")}</Badge>
+          {t("From 2029: tax on the actual return (preview)")}{" "}
+          <Badge tone="warn">{t("adopted, not yet in force")}</Badge>
         </span>
       }
       className="print:hidden"
@@ -283,7 +284,7 @@ export function FuturePreviewCard() {
       <div className="mb-3 space-y-2 text-sm text-ink-2">
         <p>
           {t(
-            "The novelle, passed by the Tweede Kamer on 12 November 2026, taxes box 3 from 1 January 2029 on the actual return after costs, with a tax-free result of €1,800 per person and losses carried over: 35.5% on the first €60,000 of taxable income per person, 38.5% above. The Eerste Kamer still has to vote.",
+            "The Wet werkelijk rendement box 3 and its novelle, adopted by the Eerste Kamer on 15 December 2026, tax box 3 on the actual return after costs, with a tax-free result of €1,800 per person and losses carried over: 35.5% on the first €60,000 of taxable income per person, 38.5% above. The start is planned for 1 January 2029; a royal decree sets the date.",
           )}
         </p>
         <p>

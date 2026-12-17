@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-04",
+  "checkedAt": "2026-12-17",
   "about": "Box 3 rules built into Box3balans. Update through the year: next year's proposal around Prinsjesdag (September) with \"proposal\": true, the adopted figures in December, and the final bank and debt percentages after the year ends. A let home counts at the leegwaarderatio of the first band its rent (as % of the WOZ value) fits in, else 100%. See docs/belastingregels.md.",
   "years": {
     "2023": {
@@ -60,8 +60,7 @@
       "greenExemptEur": "200",
       "greenCreditPct": "0.1",
       "final": false,
-      "proposal": true,
-      "source": "https://www.tweedekamer.nl/kamerstukken/brieven_regering/detail?id=2026Z23922&did=2026D55254"
+      "source": "https://www.eerstekamer.nl/wetsvoorstel/37022_belastingplan_2027"
     }
   },
   "leegwaarderatio": [

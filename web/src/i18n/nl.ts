@@ -537,13 +537,13 @@ export const NL: Record<string, string> = {
   "An estimate to check against your statements, not tax advice.":
     "Een schatting om te controleren met je overzichten, geen belastingadvies.",
   "From 2029: tax on the actual return (preview)": "Vanaf 2029: belasting over het werkelijk rendement (vooruitblik)",
-  "The novelle, passed by the Tweede Kamer on 12 November 2026, taxes box 3 from 1 January 2029 on the actual return after costs, with a tax-free result of €1,800 per person and losses carried over: 35.5% on the first €60,000 of taxable income per person, 38.5% above. The Eerste Kamer still has to vote.":
-    "De novelle, die de Tweede Kamer op 12 november 2026 aannam, belast box 3 vanaf 1 januari 2029 op het werkelijke rendement na kosten, met een heffingsvrij resultaat van € 1.800 per persoon en verliesverrekening: 35,5% over de eerste € 60.000 belastbaar inkomen per persoon, 38,5% daarboven. De Eerste Kamer moet nog stemmen.",
+  "The Wet werkelijk rendement box 3 and its novelle, adopted by the Eerste Kamer on 15 December 2026, tax box 3 on the actual return after costs, with a tax-free result of €1,800 per person and losses carried over: 35.5% on the first €60,000 of taxable income per person, 38.5% above. The start is planned for 1 January 2029; a royal decree sets the date.":
+    "De Wet werkelijk rendement box 3 en de novelle, die de Eerste Kamer op 15 december 2026 aannam, belasten box 3 op het werkelijke rendement na kosten, met een heffingsvrij resultaat van € 1.800 per persoon en verliesverrekening: 35,5% over de eerste € 60.000 belastbaar inkomen per persoon, 38,5% daarboven. De start is gepland op 1 januari 2029; een koninklijk besluit bepaalt de datum.",
   "Shares, bonds and funds count when sold, at one average acquisition price per person, with their dividend and interest each year. Homes and other real estate count when sold too; each year their rent counts, or a share of the WOZ value (the vastgoedbijtelling) if that's higher and they aren't let all year. Bank balances, crypto in a wallet or on an exchange and precious metal count with their change in value each year; a later law is meant to tax those on their gain too, from 2030.":
     "Aandelen, obligaties en fondsen tellen bij verkoop, tegen één gemiddelde verkrijgingsprijs per persoon, met elk jaar hun dividend en rente. Woningen en andere onroerende zaken tellen ook bij verkoop; elk jaar telt hun huur, of een deel van de WOZ-waarde (de vastgoedbijtelling) als dat hoger is en ze niet het hele jaar verhuurd zijn. Banktegoeden, crypto in een wallet of op een beurs en edelmetaal tellen met hun waardeverandering per jaar; een latere wet moet ook die vanaf 2030 op hun winst belasten.",
   "Here those rules are applied to your past years, as if the new system had started on 1 January of the first year shown: what you held then counts at its value that day, as holdings will on 1 January 2029.":
     "Hier worden die regels toegepast op je afgelopen jaren, alsof het nieuwe stelsel begon op 1 januari van het eerste jaar dat je ziet: wat je toen had, telt tegen de waarde van die dag, zoals bezittingen straks op 1 januari 2029.",
-  "not law yet": "nog geen wet",
+  "adopted, not yet in force": "aangenomen, nog niet in werking",
   "Rate (%)": "Tarief (%)",
   "Top rate (%)": "Toptarief (%)",
   "Top rate from (€)": "Toptarief vanaf (€)",

@@ -105,11 +105,11 @@ describe("box 3 calculation (official steps)", () => {
     });
   });
 
-  // 2027 as the cabinet changed it on 3 Nov 2026 (cover letter Kamerstuk 37 053, nr. 5; third
-  // amendment to bill 37.022): the 29 Sep cuts are dropped, so other assets keep the Belastingplan's
-  // 6.37%, and the tax-free allowance is 2026's €59,357 × 1.015548 = €60,279.88 → €60,280.
+  // 2027 as adopted on 15 Dec 2026 (Belastingplan 2027, 37.022, with the cabinet's changes of
+  // 3 Nov 2026): the 29 Sep cuts are dropped, so other assets keep the Belastingplan's 6.37%, and the
+  // tax-free allowance is 2026's €59,357 × 1.015548 (article LI) = €60,279.88 → €60,280.
   // Worked by hand.
-  it("uses the amended 2027 proposal: €60,280 tax-free and 6.37% for other assets", () => {
+  it("uses the adopted 2027 rules: €60,280 tax-free and 6.37% for other assets", () => {
     const c = calculateBox3({ bank: D(0), other: D(100_000), debts: D(0), partner: false }, DEFAULT_RATES["2027"]!);
     expect(c).toMatchObject({
       deemedReturnEur: "6370.00", // 6.37% of 100,000
@@ -424,15 +424,17 @@ describe("box 3 overview", () => {
 });
 
 describe("rates that aren't final", () => {
-  it("says 2027 is a proposal, and that zero rates are incomplete", async () => {
+  it("says 2027 is provisional now the Belastingplan is adopted, and that zero rates are incomplete", async () => {
     t = await createTestApp();
     const db = t.database.db;
     const config = await loadBox3Config(db);
-    const proposal = await computeBox3Year(db, 2027, config);
-    expect(proposal.warnings).toContain(
-      "The 2027 rates are a proposal: the tax-free allowance and the percentage for other assets are what the cabinet proposes, not yet law, and the other figures are those of 2026 until the 2027 ones are known.",
+    // Adopted by the Eerste Kamer on 15 Dec 2026: no longer a proposal, but the bank and debt
+    // percentages only become final after the year.
+    const adopted = await computeBox3Year(db, 2027, config);
+    expect(adopted.warnings).toContain(
+      "The 2027 rates are provisional; the final bank and debt percentages follow after the year.",
     );
-    expect(proposal.warnings.some((w) => w.includes("provisional"))).toBe(false);
+    expect(adopted.warnings.some((w) => w.includes("proposal"))).toBe(false);
 
     // A year entered by hand with only one field filled in.
     const zero = {
