@@ -52,8 +52,9 @@ Welk bestand je per bank kiest:
 | bunq                                 | CAMT.053 of MT940 als de app het aanbiedt; anders CSV, met het saldo na de laatste regel |
 | Revolut                              | Afschrift als CSV (Excel), voor alle producten of per rekening                           |
 | Wise                                 | Afschrift als CSV, per valuta                                                            |
+| N26                                  | CSV, met het saldo na de laatste regel                                                   |
 
-CAMT.053 en MT940 zijn gebouwd op de openbare standaarden. De exports van ASN Bank, Triodos, Knab, bunq, Revolut en Wise zijn nog niet getest met echte bestanden; lukt het inlezen niet, meld dat dan (zonder bedragen) in [#6](https://github.com/zenonymous/box3balans/issues/6).
+CAMT.053 en MT940 zijn gebouwd op de openbare standaarden. De exports van ASN Bank, Triodos, Knab, bunq, Revolut, Wise en N26 zijn nog niet getest met echte bestanden; lukt het inlezen niet, meld dat dan (zonder bedragen) in [#6](https://github.com/zenonymous/box3balans/issues/6).
 
 Geld in een geldmarktfonds, zoals _Flexible Cash Funds_ bij Revolut of _Interest_ bij Wise, is geen banktegoed maar een overige bezitting: houd dat bij in een eigen rekening (bijvoorbeeld een broker met waarden per jaar). Box3balans waarschuwt als een afschrift zo'n fonds noemt.
 

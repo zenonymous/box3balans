@@ -204,6 +204,28 @@ describe("bank exports → values per year", () => {
     ]);
   });
 
+  // N26's CSV, with the header of the open-source parser you-need-a-parser (n26.ts, MIT): no balance,
+  // oldest first, and a card payment abroad carries its own currency in Original Amount, while Amount
+  // (EUR) is what left the account. Made-up lines; worked by hand.
+  it("reads N26's CSV: Amount (EUR), not the original currency, worked back from the closing balance", () => {
+    const csv = [
+      '"Booking Date","Value Date","Partner Name","Partner Iban",Type,"Payment Reference","Account Name","Amount (EUR)","Original Amount","Original Currency","Exchange Rate"',
+      '"2024-12-30","2024-12-30","Me","NL66INGB0001111111","Credit Transfer","Top up","Main Account","250.0","","",""',
+      '"2025-02-03","2025-02-03","Shop","","MasterCard Payment","","Main Account","-46.12","-50.0","USD","1.0841"',
+      '"2025-06-15","2025-06-15","Me","NL66INGB0001111111","Credit Transfer","","Main Account","100.0","","",""',
+    ].join("\n");
+    const r = readBankExport(csv, { today, closingBalance: "803,88" });
+    expect(r.accounts).toHaveLength(1);
+    // 803.88 after the last line: 703.88 before the transfer in June, 750.00 before the card payment,
+    // 500.00 before the top-up of 30 December 2024.
+    expect(pick(r.accounts[0]!.years)).toEqual([
+      [2024, "500.00", true],
+      [2025, "750.00", false],
+      [2026, "803.88", true],
+    ]);
+    expect(r.accounts[0]!.years[1]).toMatchObject({ inEur: "100.00", outEur: "46.12" });
+  });
+
   it("reads a CreditDebet column as the sign of unsigned amounts", () => {
     const csv = [
       '"Rekeningnummer";"Transactiedatum";"Valutacode";"CreditDebet";"Bedrag";"Tegenrekeninghouder";"Omschrijving"',

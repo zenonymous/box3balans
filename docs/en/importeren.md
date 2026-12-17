@@ -52,8 +52,9 @@ Which file to choose per bank:
 | bunq                                  | CAMT.053 or MT940 if the app offers it; otherwise CSV, with the balance after the last row |
 | Revolut                               | Statement as CSV (Excel), for all products or per account                                  |
 | Wise                                  | Statement as CSV, per currency                                                             |
+| N26                                   | CSV, with the balance after the last row                                                   |
 
-CAMT.053 and MT940 are built on the public standards. The exports from ASN Bank, Triodos, Knab, bunq, Revolut and Wise haven't been tested with real files yet; if reading doesn't work, report it (without amounts) in [#6](https://github.com/zenonymous/box3balans/issues/6).
+CAMT.053 and MT940 are built on the public standards. The exports from ASN Bank, Triodos, Knab, bunq, Revolut, Wise and N26 haven't been tested with real files yet; if reading doesn't work, report it (without amounts) in [#6](https://github.com/zenonymous/box3balans/issues/6).
 
 Money in a money-market fund, such as _Flexible Cash Funds_ at Revolut or _Interest_ at Wise, isn't a bank balance but another asset: track that in its own account (for example a broker with values per year). Box3balans warns when a statement mentions such a fund.
 
