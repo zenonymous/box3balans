@@ -51,16 +51,16 @@
       "source": "https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3/content/berekening-box-3-inkomen-2026"
     },
     "2027": {
-      "bankPct": "1.28",
-      "otherPct": "6.37",
-      "debtPct": "2.70",
+      "bankPct": "1.27",
+      "otherPct": "6.38",
+      "debtPct": "2.85",
       "allowanceEur": "60280",
-      "debtThresholdEur": "3800",
+      "debtThresholdEur": "3900",
       "taxRatePct": "36",
       "greenExemptEur": "200",
       "greenCreditPct": "0.1",
       "final": false,
-      "source": "https://www.eerstekamer.nl/wetsvoorstel/37022_belastingplan_2027"
+      "source": "https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3/content/berekening-box-3-inkomen-2027"
     }
   },
   "leegwaarderatio": [

@@ -105,19 +105,81 @@ describe("box 3 calculation (official steps)", () => {
     });
   });
 
+  // The worked examples on belastingdienst.nl, "Hoe is het box 3-inkomen op mijn voorlopige aanslag
+  // 2027 berekend?" (checked 2026-12-17): 1.27% for bank balances and 2.85% for debts (provisional),
+  // 6.38% for other assets, a debt threshold of €3,900 per person. Each line is the outcome the
+  // Belastingdienst gives. (Its example 5 writes 1,278% for the bank balance; with 1.27% the outcome
+  // is the same, €63.)
+  describe("Belastingdienst examples 2027", () => {
+    const r = DEFAULT_RATES["2027"]!;
+    it("1: savings only, no fiscal partner", () => {
+      const c = calculateBox3({ bank: D(150_000), other: D(0), debts: D(0), partner: false }, r);
+      expect(c).toMatchObject({ deemedReturnEur: "1905.00", baseEur: "150000.00", taxableBaseEur: "89720.00" });
+      expect(c).toMatchObject({ sharePct: "59.81", benefitEur: "1139.00", taxEur: "410.00" });
+    });
+    it("2: savings, with a fiscal partner (half each)", () => {
+      const c = calculateBox3({ bank: D(150_000), other: D(0), debts: D(0), partner: true }, r);
+      expect(c.taxableBaseEur).toBe("29440.00");
+      expect(c.persons[0]).toEqual({
+        taxableBaseEur: "14720.00",
+        sharePct: "9.81",
+        benefitEur: "186.00",
+        taxEur: "66.00",
+      });
+    });
+    it("3: savings, investments, a second home and a debt, no fiscal partner", () => {
+      const c = calculateBox3({ bank: D(150_000), other: D(275_000), debts: D(100_000), partner: false }, r);
+      expect(c).toMatchObject({ deductibleDebtsEur: "96100.00", deemedReturnEur: "16711.00", baseEur: "328900.00" });
+      // The page gives €4,913, but 13,647 × 36% = 4,912.92, and its other examples (and all five for
+      // 2025) round the tax down; so €4,912 here.
+      expect(c).toMatchObject({
+        taxableBaseEur: "268620.00",
+        sharePct: "81.67",
+        benefitEur: "13647.00",
+        taxEur: "4912.00",
+      });
+    });
+    it("4: the same, with a fiscal partner", () => {
+      const c = calculateBox3({ bank: D(150_000), other: D(275_000), debts: D(100_000), partner: true }, r);
+      expect(c).toMatchObject({ deductibleDebtsEur: "92200.00", deemedReturnEur: "16822.00", baseEur: "332800.00" });
+      expect(c.taxableBaseEur).toBe("212240.00");
+      expect(c.persons[0]).toEqual({
+        taxableBaseEur: "106120.00",
+        sharePct: "31.88",
+        benefitEur: "5362.00",
+        taxEur: "1930.00",
+      });
+    });
+    it("5: green investments with a fiscal partner, one partner taking all of the grondslag", () => {
+      const c = calculateBox3(
+        { bank: D(5_000), other: D(250_000), green: D(150_000), debts: D(0), partner: true },
+        r,
+        D(100),
+      );
+      expect(c).toMatchObject({ greenExemptEur: "400.00", deemedReturnEur: "25557.00" });
+      expect(c).toMatchObject({ baseEur: "404600.00", taxableBaseEur: "284040.00" });
+      expect(c.persons[0]).toEqual({
+        taxableBaseEur: "284040.00",
+        sharePct: "70.20",
+        benefitEur: "17941.00",
+        taxEur: "6458.00",
+      });
+    });
+  });
+
   // 2027 as adopted on 15 Dec 2026 (Belastingplan 2027, 37.022, with the cabinet's changes of
-  // 3 Nov 2026): the 29 Sep cuts are dropped, so other assets keep the Belastingplan's 6.37%, and the
-  // tax-free allowance is 2026's €59,357 × 1.015548 (article LI) = €60,279.88 → €60,280.
-  // Worked by hand.
-  it("uses the adopted 2027 rules: €60,280 tax-free and 6.37% for other assets", () => {
+  // 3 Nov 2026): the 29 Sep cuts are dropped, and the tax-free allowance is 2026's €59,357 × 1.015548
+  // (article LI) = €60,279.88 → €60,280. Other assets: 6.38%, as the Belastingdienst gives it (the
+  // Belastingplan's key figures said 6.37%). Worked by hand.
+  it("uses the adopted 2027 rules: €60,280 tax-free and 6.38% for other assets", () => {
     const c = calculateBox3({ bank: D(0), other: D(100_000), debts: D(0), partner: false }, DEFAULT_RATES["2027"]!);
     expect(c).toMatchObject({
-      deemedReturnEur: "6370.00", // 6.37% of 100,000
+      deemedReturnEur: "6380.00", // 6.38% of 100,000
       allowanceEur: "60280.00",
       taxableBaseEur: "39720.00", // 100,000 − 60,280
       sharePct: "39.72", // 39,720 / 100,000
-      benefitEur: "2530.00", // 6,370 × 39.72% = 2,530.16
-      taxEur: "910.00", // 36% = 910.80
+      benefitEur: "2534.00", // 6,380 × 39.72% = 2,534.14
+      taxEur: "912.00", // 36% = 912.24
     });
   });
 
