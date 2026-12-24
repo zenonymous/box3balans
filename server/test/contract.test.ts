@@ -4,6 +4,7 @@ import type * as schema from "../src/db/schema.js";
 import type { Category } from "../src/domain/box3.js";
 import type { TxType } from "../src/domain/ledger.js";
 import type { AssetClassKey } from "../src/domain/portfolio.js";
+import type { Language } from "../src/domain/settings.js";
 import type { YearField } from "../src/import/yearStatement.js";
 
 // The contract's types against the server's own (ADR 0014). Checked by `npm run typecheck`: running
@@ -29,5 +30,6 @@ describe("the words the whole API shares", () => {
     expectTypeOf<Contract.TxType>().toEqualTypeOf<TxType>();
     expectTypeOf<Contract.YearField>().toEqualTypeOf<YearField>();
     expectTypeOf<Contract.Box3Category>().toEqualTypeOf<Category>();
+    expectTypeOf<Contract.Lang>().toEqualTypeOf<Language>();
   });
 });

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { downloadHref, get, put, post } from "../api";
+import { downloadHref, get, put, post, type RecoveryCodes, type TwoFactorSetup, type TwoFactorStatus } from "../api";
 import { downloadFile } from "../download";
 import { RefreshButton } from "../components/RefreshButton";
 import {
@@ -321,7 +321,7 @@ function UpdateCheck() {
 const useTwoFactorStatus = () =>
   useQuery({
     queryKey: ["2fa"],
-    queryFn: () => get<{ enabled: boolean; recoveryCodesLeft: number }>("/api/auth/2fa"),
+    queryFn: () => get<TwoFactorStatus>("/api/auth/2fa"),
   });
 
 /**
@@ -331,7 +331,7 @@ const useTwoFactorStatus = () =>
 function TwoFactorCard() {
   const qc = useQueryClient();
   const status = useTwoFactorStatus();
-  const [setup, setSetup] = useState<{ secret: string; qrSvg: string } | null>(null);
+  const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [mode, setMode] = useState<"off" | "renew" | null>(null);
   const [code, setCode] = useState("");
@@ -429,7 +429,7 @@ function TwoFactorCard() {
               onSubmit={(e) => {
                 e.preventDefault();
                 void act(async () => {
-                  const r = await post<{ recoveryCodes: string[] }>("/api/auth/2fa/enable", { code, password });
+                  const r = await post<RecoveryCodes>("/api/auth/2fa/enable", { code, password });
                   setSetup(null);
                   setCodes(r.recoveryCodes);
                 });
@@ -474,9 +474,7 @@ function TwoFactorCard() {
                 <Button
                   variant="primary"
                   disabled={busy}
-                  onClick={() =>
-                    void act(async () => setSetup(await post<{ secret: string; qrSvg: string }>("/api/auth/2fa/setup")))
-                  }
+                  onClick={() => void act(async () => setSetup(await post<TwoFactorSetup>("/api/auth/2fa/setup")))}
                 >
                   {t("Set up")}
                 </Button>
@@ -496,11 +494,7 @@ function TwoFactorCard() {
                   e.preventDefault();
                   void act(async () => {
                     if (mode === "off") await post("/api/auth/2fa/disable", { password, code });
-                    else
-                      setCodes(
-                        (await post<{ recoveryCodes: string[] }>("/api/auth/2fa/recovery-codes", { code }))
-                          .recoveryCodes,
-                      );
+                    else setCodes((await post<RecoveryCodes>("/api/auth/2fa/recovery-codes", { code })).recoveryCodes);
                     setMode(null);
                   });
                 }}

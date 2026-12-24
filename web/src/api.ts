@@ -79,11 +79,7 @@ export const del = <T>(url: string) => api<T>("DELETE", url);
 // Those from @box3balans/contract are the API's own (ADR 0014); the rest still mirror the server and
 // move there one group of routes at a time (#121).
 export type { AccountKind, AccountOwner, AssetClass, Box3Category, Custody, MetalName, ProviderId, TxType, YearField };
-
-export interface User {
-  id: number;
-  username: string;
-}
+export type { AuthState, RecoveryCodes, SignedIn, TwoFactorSetup, TwoFactorStatus, User } from "@box3balans/contract";
 
 export interface Account {
   id: number;

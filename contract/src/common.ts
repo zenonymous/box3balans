@@ -50,3 +50,11 @@ export type ProviderId = "bitvavo" | "kraken" | "coinbase" | "ibkr" | "bitpanda"
  * per person; the rest counts as other assets), or left out of box 3 altogether (such as a pension).
  */
 export type Box3Category = "bank" | "other" | "exempt" | "excluded";
+
+/** The app's language, Dutch or English: the screens, and the server's messages too. */
+export type Lang = "nl" | "en";
+
+/** The answer of a route that has nothing else to say. */
+export interface Ok {
+  ok: true;
+}

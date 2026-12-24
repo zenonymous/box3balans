@@ -1,11 +1,11 @@
 import { lazy, useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, get, post, setUnauthorizedHandler, type User } from "./api";
+import { ApiError, get, post, setUnauthorizedHandler, type AuthState, type SignedIn } from "./api";
 import { Layout } from "./components/Layout";
 import { switchSession } from "./queries";
 import { Alert, Button, Field, Input, Spinner } from "./components/ui";
-import { followLanguage, t, type Lang } from "./i18n";
+import { followLanguage, t } from "./i18n";
 
 // Pages load on demand, so the first paint (and the login screen) skips the charting library.
 const OverviewPage = lazy(() => import("./pages/Overview").then((m) => ({ default: m.OverviewPage })));
@@ -30,14 +30,6 @@ const TaxReturnPage = lazy(() => import("./pages/TaxReturn").then((m) => ({ defa
 const DossierPage = lazy(() => import("./pages/Dossier").then((m) => ({ default: m.DossierPage })));
 const NetworkPage = lazy(() => import("./pages/Network").then((m) => ({ default: m.NetworkPage })));
 
-interface AuthState {
-  needsSetup: boolean;
-  needsSetupCode?: boolean;
-  user: User | null;
-  language?: Lang;
-  demo?: boolean;
-}
-
 /** Signs in (or sets up the first account) before showing the app. */
 export function AuthGate() {
   const qc = useQueryClient();
@@ -48,7 +40,8 @@ export function AuthGate() {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      qc.setQueryData(["auth"], (s: AuthState | undefined) => ({ needsSetup: s?.needsSetup ?? false, user: null }));
+      // The session has ended: no one is signed in, and the rest of what the server said still holds.
+      qc.setQueryData<AuthState>(["auth"], (s) => s && { ...s, user: null });
     });
   }, [qc]);
 
@@ -137,7 +130,7 @@ export function Login({ setup, needsCode: needsSetupCode }: { setup: boolean; ne
     if (setup && password !== confirm) return fail(t("Passwords do not match"), "confirm");
     setBusy(true);
     try {
-      const { user } = await post<{ user: User }>(setup ? "/api/auth/setup" : "/api/auth/login", {
+      const { user } = await post<SignedIn>(setup ? "/api/auth/setup" : "/api/auth/login", {
         username,
         password,
         ...(needsCode ? { code } : {}),

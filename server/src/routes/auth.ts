@@ -1,3 +1,4 @@
+import type * as Contract from "@box3balans/contract";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import {
@@ -13,6 +14,7 @@ import {
 } from "../auth/service.js";
 import { getLanguage } from "../domain/settings.js";
 import { HttpError, notInDemo } from "../lib/errors.js";
+import { sends } from "../lib/sent.js";
 import { tr } from "../i18n/index.js";
 import {
   disableTwoFactor,
@@ -55,7 +57,7 @@ export async function authRoutes(app: FastifyInstance) {
   app.get("/state", async (req) => {
     // Should the user be gone again, a new code goes in the log (auth/service.ts).
     const needsSetup = await ensureSetupCode(db, setup, config.SETUP_CODE, app.log);
-    return {
+    return sends<Contract.AuthState>()({
       needsSetup,
       // The first user needs the setup code from the app's log (index.ts).
       needsSetupCode: needsSetup && !!setup.code,
@@ -63,7 +65,7 @@ export async function authRoutes(app: FastifyInstance) {
       // Public, so the sign-in screen is in the right language too.
       language: await getLanguage(db),
       demo: config.DEMO,
-    };
+    });
   });
 
   // First-run: creates the single user. Refused once a user exists.
@@ -82,7 +84,7 @@ export async function authRoutes(app: FastifyInstance) {
     if (!user) throw new HttpError(409, tr("Already set up"));
     setup.code = null;
     await startSession(reply, user.id);
-    return { user };
+    return sends<Contract.SignedIn>()({ user });
   });
 
   app.post("/login", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req, reply) => {
@@ -97,16 +99,16 @@ export async function authRoutes(app: FastifyInstance) {
         return reply.code(401).send({ error: tr("That code isn't right, or was already used"), needsCode: true });
     }
     await startSession(reply, user.id);
-    return { user };
+    return sends<Contract.SignedIn>()({ user });
   });
 
   // ---- Second factor (TOTP) ----
-  app.get("/2fa", async (req) => twoFactorStatus(db, req.user!.id));
+  app.get("/2fa", async (req) => sends<Contract.TwoFactorStatus>()(await twoFactorStatus(db, req.user!.id)));
 
   app.post("/2fa/setup", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req) => {
     if (config.DEMO) throw notInDemo();
     if (await isTwoFactorEnabled(db, req.user!.id)) throw new HttpError(409, tr("Two-step verification is already on"));
-    return startTwoFactor(db, secrets, req.user!.id);
+    return sends<Contract.TwoFactorSetup>()(await startTwoFactor(db, secrets, req.user!.id));
   });
 
   // Turning it on takes the password, so a left-open session can't put it on someone else's phone and
@@ -121,7 +123,7 @@ export async function authRoutes(app: FastifyInstance) {
       throw new HttpError(400, tr("That code isn't right; check the time on your phone and try again"));
     await endSessions(db, req.user!.id);
     await startSession(reply, req.user!.id);
-    return { recoveryCodes };
+    return sends<Contract.RecoveryCodes>()({ recoveryCodes });
   });
 
   // Turning it off takes the password and a code, so a left-open session isn't enough.
@@ -134,7 +136,7 @@ export async function authRoutes(app: FastifyInstance) {
     await disableTwoFactor(db, req.user!.id);
     await endSessions(db, req.user!.id);
     await startSession(reply, req.user!.id);
-    return twoFactorStatus(db, req.user!.id);
+    return sends<Contract.TwoFactorStatus>()(await twoFactorStatus(db, req.user!.id));
   });
 
   // New recovery codes take a code too, for the same reason.
@@ -142,13 +144,13 @@ export async function authRoutes(app: FastifyInstance) {
     const { code } = codeBody.parse(req.body);
     if (!(await identity.verifyCode(req.user!.id, code)))
       throw new HttpError(400, tr("That code isn't right, or was already used"));
-    return { recoveryCodes: await renewRecoveryCodes(db, secrets, req.user!.id) };
+    return sends<Contract.RecoveryCodes>()({ recoveryCodes: await renewRecoveryCodes(db, secrets, req.user!.id) });
   });
 
   app.post("/logout", async (req, reply) => {
     await destroySession(db, req.cookies[SESSION_COOKIE]);
     reply.clearCookie(SESSION_COOKIE, { path: "/" });
-    return { ok: true };
+    return sends<Contract.Ok>()({ ok: true });
   });
 
   app.post("/password", { config: { rateLimit: { max: 5, timeWindow: "5 minutes" } } }, async (req, reply) => {
@@ -157,6 +159,6 @@ export async function authRoutes(app: FastifyInstance) {
     const ok = await changePassword(db, req.user!.id, body.current, body.next);
     if (!ok) throw new HttpError(400, tr("Current password is incorrect"));
     await startSession(reply, req.user!.id);
-    return { ok: true };
+    return sends<Contract.Ok>()({ ok: true });
   });
 }

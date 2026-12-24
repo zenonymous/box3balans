@@ -7,3 +7,4 @@
  * a time (#121).
  */
 export type * from "./common.js";
+export type * from "./auth.js";
