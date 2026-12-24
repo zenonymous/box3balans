@@ -45,6 +45,58 @@ export default tseslint.config(
     },
   },
   {
+    // The API's types (docs/adr/0014-api-types-in-een-eigen-workspace.md): types only, so an import of
+    // the contract compiles away and the runtime image doesn't need it. A plain import would stay in
+    // the output and fail at runtime.
+    files: ["server/**/*.ts", "web/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@box3balans/contract",
+              allowTypeImports: true,
+              message: "Use `import type`: the contract holds types only (ADR 0014).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The contract itself: types and nothing else, and none of server's or web's code. Its files only
+    // import each other, so it can't come to depend on either side.
+    files: ["contract/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?!\\./)",
+              message: "The contract imports only its own files (./…), nothing from server, web or a package.",
+            },
+          ],
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Program > :not(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration)",
+          message: "The contract holds types only: `type` and `interface`, no values (ADR 0014).",
+        },
+        {
+          selector:
+            "ExportNamedDeclaration > :matches(VariableDeclaration, FunctionDeclaration, ClassDeclaration, TSEnumDeclaration, TSModuleDeclaration)",
+          message: "The contract holds types only: `type` and `interface`, no values (ADR 0014).",
+        },
+      ],
+    },
+  },
+  {
     // Node scripts; screenshots.js also runs functions inside the page (puppeteer's evaluate).
     files: ["scripts/**/*.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
