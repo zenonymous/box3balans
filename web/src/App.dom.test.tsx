@@ -117,4 +117,11 @@ describe("first start and signing in", () => {
       code: "123456",
     });
   });
+
+  it("goes back to the sign-in screen when the session has ended", async () => {
+    // Signed in (the demo household), until a request finds the session gone.
+    show({ "GET /api/version": () => Response.json({ error: "Niet ingelogd" }, { status: 401 }) });
+    expect(await screen.findByRole("heading", { level: 1, name: "Inloggen" })).toBeTruthy();
+    expect(screen.getByLabelText("Gebruikersnaam")).toBeTruthy();
+  });
 });
