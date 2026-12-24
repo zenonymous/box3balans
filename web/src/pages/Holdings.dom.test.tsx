@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AssetCandidate } from "../api";
+import { reply } from "../test/api";
 import { showPage } from "../test/pages";
 import { AssetsPage } from "./Assets";
 import { MetalsPage } from "./Metals";
@@ -16,7 +18,7 @@ const sent = (api: ReturnType<typeof showPage>, method: string, url: string) =>
 
 describe("Assets page", () => {
   it("finds a fund at the price source, adds it, and offers to record the purchase", async () => {
-    const candidate = {
+    const candidate = reply<AssetCandidate>({
       assetClass: "etf",
       name: "Vanguard FTSE All-World UCITS ETF",
       symbol: "VWCE",
@@ -24,7 +26,7 @@ describe("Assets page", () => {
       priceRef: "VWCE.DE",
       exchange: "XETRA",
       isin: "IE00BK5BQT80",
-    };
+    });
     const api = showPage("/assets", "assets", <AssetsPage />, {
       "GET /api/assets/search": [candidate],
       "POST /api/assets": (b: unknown) => ({ id: 50, currency: "EUR", hidden: false, unit: "pcs", ...(b as object) }),

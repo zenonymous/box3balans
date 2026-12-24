@@ -1,5 +1,19 @@
 import { vi } from "vitest";
 
+/** What a function in a route table may give: the answer, a Response (an error status), or a promise. */
+type Answered<T> = T | Response | Promise<T | Response>;
+
+/**
+ * An answer in a route table, checked against the API's type T (ADR 0014): the JSON the server sends,
+ * or a function of the request body B that gives it. An object written straight in also gets
+ * TypeScript's check for extra fields, so a test can't keep a field the API no longer has; one a
+ * function returns is checked for missing and wrong fields only. At runtime it is the answer itself.
+ *
+ *     "GET /api/assets/search": reply<AssetCandidate[]>([…]),
+ *     "POST /api/household": reply<Person, { name: string }>((body) => ({ id: 3, name: body.name, … })),
+ */
+export const reply = <T, B = unknown>(answer: T | ((body: B) => Answered<T>)) => answer;
+
 /**
  * Answers the app's /api requests in a test from a table (URL without query → JSON body, or a
  * function of the request). Unknown URLs get a 404, and are listed in `missed` so a test can see
