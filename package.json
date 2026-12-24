@@ -4,6 +4,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "workspaces": [
+    "contract",
     "server",
     "web"
   ],
@@ -14,7 +15,7 @@
     "build": "npm run build -w server && npm run build -w web",
     "test": "npm test -w server && npm test -w web",
     "coverage": "npm test -w server -- --coverage && npm test -w web -- --coverage && node scripts/coverage-total.js",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "typecheck": "npm run typecheck -w contract && npm run typecheck -w server && npm run typecheck -w web",
     "lint": "eslint .",
     "lint:scripts": "shellcheck docker-entrypoint.sh scripts/*.sh && actionlint",
     "format": "prettier --write .",

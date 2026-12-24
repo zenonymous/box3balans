@@ -79,7 +79,7 @@ Alleen de server maakt verbinding met internet, alleen via `fetch`, en alleen me
 
 ## Bouwen, testen en uitbrengen
 
-- **npm-workspaces:** `server` en `web`, elk met TypeScript in strikte modus, ESLint met type-informatie en Prettier.
+- **npm-workspaces:** `server`, `web` en `contract`, de types van de API die beide alleen met `import type` gebruiken ([ADR 0014](adr/0014-api-types-in-een-eigen-workspace.md)); elk met TypeScript in strikte modus, ESLint met type-informatie en Prettier.
 - **Tests:** Vitest. De server met een echte database (PGlite) en nagebootste externe API's (een test die het internet op gaat, faalt); de web-app met Testing Library tegen de opgenomen antwoorden van het demohuishouden. `npm run coverage` meet hoeveel van de code de tests raken.
 - **CI** (GitHub Actions): lint, typecontrole, tests met dekking, CodeQL, ShellCheck en actionlint, tests op lastige datums, een controle dat het image alleen adressen van de lijst benadert, en het multi-arch-image, ondertekend met cosign. Uitgaven: zie [releasen.md](releasen.md).
 - **Docker:** één image met de server en de gebouwde web-app; de entrypoint maakt de geheimen bij de eerste start aan en draait de app als gewone gebruiker.

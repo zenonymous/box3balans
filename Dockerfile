@@ -7,11 +7,15 @@
 FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6f08a523443ddedf52941874c203475b0ad503e859ad70cb26ab8be9a517dbd5 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY contract/package.json contract/
 COPY server/package.json server/
 COPY web/package.json web/
 # --ignore-scripts: no package needs an install script, and the repo's own `prepare` (git hooks) has
 # nothing to do in an image.
 RUN npm ci --ignore-scripts --no-audit --no-fund
+# The API's types (docs/adr/0014-api-types-in-een-eigen-workspace.md): needed to compile, never at
+# runtime, because server and web only use `import type` from it.
+COPY contract contract
 COPY server server
 COPY web web
 RUN npm run build
@@ -23,6 +27,9 @@ RUN apk add --no-cache su-exec
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
+# Every workspace's package.json, so npm ci matches the lockfile; only the server's production
+# dependencies are installed.
+COPY contract/package.json contract/
 COPY server/package.json server/
 COPY web/package.json web/
 RUN npm ci --omit=dev --workspace server --ignore-scripts --no-audit --no-fund && npm cache clean --force
