@@ -2,11 +2,11 @@
 
 _English: [../en/adr/0014-api-types-in-een-eigen-workspace.md](../en/adr/0014-api-types-in-een-eigen-workspace.md)_
 
-Tot nu toe hield de web-app eigen kopieën bij van wat de server stuurt, en vergeleek een controle (`web/contract`, sinds oktober 2026) 28 van die kopieën bij `npm run typecheck` met de types van de server. Dat vangt een kopie die achterloopt, maar elke wijziging aan een antwoord blijft twee wijzigingen: 30 van de 31 commits die de types van de web-app raakten, wijzigden ook de server. En wat de server niet als type met een naam heeft, valt buiten de controle: antwoorden die een route ter plekke opbouwt (zoals de lijst met rekeningen), types in de pagina's van de web-app, en alles wat de web-app stuurt.
+Tot nu toe hield de web-app eigen kopieën bij van wat de server stuurt, en vergeleek een controle (`web/contract`, sinds oktober 2026) 31 van die kopieën bij `npm run typecheck` met de types van de server. Dat vangt een kopie die achterloopt, maar elke wijziging aan een antwoord blijft twee wijzigingen: 30 van de 31 commits die de types van de web-app raakten, wijzigden ook de server. En wat de server niet als type met een naam heeft, valt buiten de controle: antwoorden die een route ter plekke opbouwt (zoals de lijst met rekeningen), types in de pagina's van de web-app, en alles wat de web-app stuurt.
 
 Daarom staan de types van de API voortaan in een eigen workspace, **`contract`** (pakket `@box3balans/contract`), naast `server` en `web` ([#121](https://github.com/zenonymous/box3balans/issues/121)). Het bevat alleen types:
 
-- **Alleen `import type`.** Server en web importeren er alleen types uit, en het contract importeert niets uit server of web. Bij het compileren verdwijnen die imports, dus het runtime-image heeft het pakket niet nodig; alleen de build kopieert het.
+- **Alleen `import type`.** Server en web importeren er alleen types uit, en het contract importeert niets uit server of web. Bij het compileren verdwijnen die imports, dus het runtime-image heeft het pakket niet nodig: de build kopieert het, het runtime-image krijgt alleen zijn `package.json`, zodat `npm ci` bij de lockfile past. Dat dwingt een lintregel af, ook voor `import()` en paden naar de map zelf.
 - **Het contract beschrijft JSON.** Bedragen, aantallen en datums zijn strings, zoals ze over de lijn gaan.
 - **De server controleert aan de rand.** Een route legt wat ze stuurt, na de omzetting naar JSON, naast het type uit het contract. De domeinmodules importeren het contract niet en houden hun eigen types en namen, zodat ze intern kunnen veranderen zolang de route de afgesproken vorm stuurt.
 - **De web-app haalt alles uit haar eigen API-module**, die de types uit het contract opnieuw exporteert. Pagina's merken de verhuizing niet.

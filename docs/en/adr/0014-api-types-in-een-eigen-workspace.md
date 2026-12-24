@@ -2,11 +2,11 @@
 
 _Nederlands: [0014-api-types-in-een-eigen-workspace.md](../../adr/0014-api-types-in-een-eigen-workspace.md)_
 
-Until now the web app kept its own copies of what the server sends, and a check (`web/contract`, since October 2026) compared 28 of those copies with the server's types during `npm run typecheck`. That catches a copy that falls behind, but every change to a response still takes two edits: 30 of the 31 commits that touched the web app's types also changed the server. And whatever the server has no named type for falls outside the check: responses a route builds on the spot (such as the list of accounts), types in the web app's pages, and everything the web app sends.
+Until now the web app kept its own copies of what the server sends, and a check (`web/contract`, since October 2026) compared 31 of those copies with the server's types during `npm run typecheck`. That catches a copy that falls behind, but every change to a response still takes two edits: 30 of the 31 commits that touched the web app's types also changed the server. And whatever the server has no named type for falls outside the check: responses a route builds on the spot (such as the list of accounts), types in the web app's pages, and everything the web app sends.
 
 So the API's types now live in a workspace of their own, **`contract`** (package `@box3balans/contract`), next to `server` and `web` ([#121](https://github.com/zenonymous/box3balans/issues/121)). It holds types only:
 
-- **`import type` only.** Server and web import nothing but types from it, and the contract imports nothing from server or web. Those imports disappear when compiling, so the runtime image doesn't need the package; only the build copies it.
+- **`import type` only.** Server and web import nothing but types from it, and the contract imports nothing from server or web. Those imports disappear when compiling, so the runtime image doesn't need the package: the build copies it, and the runtime image gets only its `package.json`, so `npm ci` matches the lockfile. A lint rule enforces this, for `import()` and paths into the folder too.
 - **The contract describes JSON.** Amounts, quantities and dates are strings, as they go over the wire.
 - **The server checks at the edge.** A route compares what it sends, after conversion to JSON, with the type from the contract. The domain modules don't import the contract and keep their own types and names, so they can change inside as long as the route sends the agreed shape.
 - **The web app takes everything from its own API module**, which re-exports the contract's types. Pages don't notice the move.

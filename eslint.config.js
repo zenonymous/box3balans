@@ -3,6 +3,8 @@ import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
+const CONTRACT_TYPES_ONLY = "The contract holds types only: `type` and `interface`, no values (ADR 0014).";
+
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/dist-demo/**", "**/node_modules/**", "**/.data/**"] },
   js.configs.recommended,
@@ -60,6 +62,21 @@ export default tseslint.config(
               message: "Use `import type`: the contract holds types only (ADR 0014).",
             },
           ],
+          patterns: [
+            {
+              // A path into the workspace would get around the rule above.
+              regex: "^(\\.\\./)+contract(/|$)",
+              message: "Import the contract as @box3balans/contract, with `import type` (ADR 0014).",
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          // `import()` stays in the output: there is nothing to load at runtime.
+          selector: "ImportExpression[source.value=/^@box3balans\\/contract/]",
+          message: "Use `import type`: the contract holds types only (ADR 0014).",
         },
       ],
     },
@@ -74,7 +91,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: "^(?!\\./)",
+              // ./… only, and no .. anywhere: ./a/../../server would climb out.
+              regex: "^(?!\\./)|\\.\\.",
               message: "The contract imports only its own files (./…), nothing from server, web or a package.",
             },
           ],
@@ -86,12 +104,12 @@ export default tseslint.config(
         {
           selector:
             "Program > :not(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration)",
-          message: "The contract holds types only: `type` and `interface`, no values (ADR 0014).",
+          message: CONTRACT_TYPES_ONLY,
         },
         {
           selector:
-            "ExportNamedDeclaration > :matches(VariableDeclaration, FunctionDeclaration, ClassDeclaration, TSEnumDeclaration, TSModuleDeclaration)",
-          message: "The contract holds types only: `type` and `interface`, no values (ADR 0014).",
+            "ExportNamedDeclaration > :matches(VariableDeclaration, FunctionDeclaration, TSDeclareFunction, ClassDeclaration, TSEnumDeclaration, TSModuleDeclaration, TSImportEqualsDeclaration)",
+          message: CONTRACT_TYPES_ONLY,
         },
       ],
     },
