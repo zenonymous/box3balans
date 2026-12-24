@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { TwoFactorStatus } from "../api";
+import { reply } from "../test/api";
 import { showPage } from "../test/pages";
 import { SettingsPage } from "./Settings";
 
@@ -81,7 +83,7 @@ describe("Settings page", () => {
         backups: [backup],
       },
       "POST /api/backups": { ...backup, name: "box3balans-20261027-120000-manual.json.gz.enc" },
-      "GET /api/auth/2fa": { enabled: true, recoveryCodesLeft: 10 },
+      "GET /api/auth/2fa": reply<TwoFactorStatus>({ enabled: true, recoveryCodesLeft: 10 }),
     });
     fireEvent.click(await screen.findByRole("button", { name: "Nu back-up maken" }));
     expect(await screen.findByText(/Back-up gemaakt: box3balans-20261027-120000-manual\.json\.gz\.enc/)).toBeTruthy();

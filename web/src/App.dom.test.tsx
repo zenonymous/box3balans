@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthGate } from "./App";
-import { fakeDemoApi } from "./test/api";
+import type { AuthState, LoginBody, SignedIn } from "./api";
+import { fakeDemoApi, reply } from "./test/api";
 import demo from "./test/demo.fixture.json";
 
 /** Creating the first account (with the setup code from the log) and signing in, with two-step verification. */
@@ -28,12 +29,18 @@ function show(routes: Record<string, unknown>) {
 const sent = (api: ReturnType<typeof show>, url: string) =>
   api.requests.filter((r) => r.method === "POST" && r.url === url).map((r) => r.body);
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const signedIn = { user: { id: 1, username: "sanne" } };
+const signedIn: SignedIn = { user: { id: 1, username: "sanne" } };
 
 describe("first start and signing in", () => {
   it("creates the first account only with matching passwords and the setup code", async () => {
     const api = show({
-      "GET /api/auth/state": { needsSetup: true, needsSetupCode: true, user: null, language: "nl" },
+      "GET /api/auth/state": reply<AuthState>({
+        needsSetup: true,
+        needsSetupCode: true,
+        user: null,
+        language: "nl",
+        demo: false,
+      }),
       "POST /api/auth/setup": signedIn,
     });
     expect(await screen.findByRole("heading", { name: "Welkom: maak je account aan" })).toBeTruthy();
@@ -63,8 +70,14 @@ describe("first start and signing in", () => {
   it("says what the server found wrong, without its field names, and announces it", async () => {
     let answer!: (r: Response) => void;
     show({
-      "GET /api/auth/state": { needsSetup: true, needsSetupCode: true, user: null, language: "nl" },
-      "POST /api/auth/setup": () => new Promise<Response>((r) => (answer = r)),
+      "GET /api/auth/state": reply<AuthState>({
+        needsSetup: true,
+        needsSetupCode: true,
+        user: null,
+        language: "nl",
+        demo: false,
+      }),
+      "POST /api/auth/setup": reply<SignedIn>(() => new Promise<Response>((r) => (answer = r))),
     });
     await screen.findByLabelText("Gebruikersnaam");
     fill("Gebruikersnaam", "sanne");
@@ -94,11 +107,17 @@ describe("first start and signing in", () => {
   it("asks for the authenticator code when the account has two-step verification", async () => {
     let attempts = 0;
     const api = show({
-      "GET /api/auth/state": { needsSetup: false, user: null, language: "nl" },
-      "POST /api/auth/login": (body: { code?: string }) => {
+      "GET /api/auth/state": reply<AuthState>({
+        needsSetup: false,
+        needsSetupCode: false,
+        user: null,
+        language: "nl",
+        demo: false,
+      }),
+      "POST /api/auth/login": reply<SignedIn, LoginBody>((body) => {
         attempts++;
         return body.code ? signedIn : Response.json({ error: "Code nodig", needsCode: true }, { status: 401 });
-      },
+      }),
     });
     await screen.findByLabelText("Gebruikersnaam");
     fill("Gebruikersnaam", "sanne");

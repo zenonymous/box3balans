@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { RecoveryCodes, TwoFactorSetup, TwoFactorStatus } from "../api";
+import { reply } from "../test/api";
 import { showPage } from "../test/pages";
 import { SettingsPage } from "./Settings";
 
@@ -14,16 +16,22 @@ afterEach(() => {
 const sent = (api: ReturnType<typeof showPage>, method: string, url: string) =>
   api.requests.filter((r) => r.method === method && r.url === url).map((r) => r.body);
 
+const newKey: TwoFactorSetup = {
+  secret: "ABCDEFGHIJKLMNOP",
+  uri: "otpauth://totp/Box3balans%3Ademo?secret=ABCDEFGHIJKLMNOP&issuer=Box3balans&algorithm=SHA1&digits=6&period=30",
+  qrSvg: "<svg/>",
+};
+
 describe("Settings: security", () => {
   it("turns on two-step verification with a code, and shows the recovery codes once", async () => {
     let enabled = false;
     const api = showPage("/settings", "settings", <SettingsPage />, {
-      "GET /api/auth/2fa": () => ({ enabled, recoveryCodesLeft: enabled ? 10 : 0 }),
-      "POST /api/auth/2fa/setup": { secret: "ABCDEFGHIJKLMNOP", qrSvg: "<svg/>" },
-      "POST /api/auth/2fa/enable": () => {
+      "GET /api/auth/2fa": reply<TwoFactorStatus>(() => ({ enabled, recoveryCodesLeft: enabled ? 10 : 0 })),
+      "POST /api/auth/2fa/setup": newKey,
+      "POST /api/auth/2fa/enable": reply<RecoveryCodes>(() => {
         enabled = true;
         return { recoveryCodes: ["aaaa-bbbb", "cccc-dddd"] };
-      },
+      }),
     });
     fireEvent.click(await screen.findByRole("button", { name: "Instellen" }));
     // The key, in groups of four, for entering by hand.
@@ -51,9 +59,9 @@ describe("Settings: security", () => {
     vi.spyOn(URL, "createObjectURL").mockImplementation((b) => (saved.push(b as Blob), "blob:codes"));
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     showPage("/settings", "settings", <SettingsPage />, {
-      "GET /api/auth/2fa": { enabled: false, recoveryCodesLeft: 0 },
-      "POST /api/auth/2fa/setup": { secret: "ABCDEFGHIJKLMNOP", qrSvg: "<svg/>" },
-      "POST /api/auth/2fa/enable": { recoveryCodes: ["aaaa-bbbb", "cccc-dddd"] },
+      "GET /api/auth/2fa": reply<TwoFactorStatus>({ enabled: false, recoveryCodesLeft: 0 }),
+      "POST /api/auth/2fa/setup": newKey,
+      "POST /api/auth/2fa/enable": reply<RecoveryCodes>({ recoveryCodes: ["aaaa-bbbb", "cccc-dddd"] }),
     });
     fireEvent.click(await screen.findByRole("button", { name: "Instellen" }));
     const code = await screen.findByLabelText("Code uit je authenticator-app");
