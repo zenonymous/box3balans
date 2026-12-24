@@ -37,33 +37,12 @@ import type * as Prices from "../../server/src/prices/types.js";
 import type * as Reconcile from "../../server/src/sync/reconcile.js";
 import type * as Sync from "../../server/src/sync/service.js";
 import type * as Wallets from "../../server/src/wallets/service.js";
-
-/** What JSON makes of a value: a Date or a Decimal becomes the string its toJSON returns. */
-type Json<T> = T extends { toJSON(): infer R }
-  ? R
-  : T extends (infer U)[]
-    ? Json<U>[]
-    : T extends object
-      ? { [K in keyof T]: Json<T[K]> }
-      : T;
+// What JSON makes of a value, and which fields one type lacks: the server's own check (ADR 0014).
+import type { Json, Missing } from "../../server/src/lib/sent.js";
 
 /** A value as the server sends it. */
 declare function sent<T>(): Json<T>;
 
-type AllKeys<T> = T extends unknown ? keyof T : never;
-type At<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;
-/** The fields of the web's type W that the server's S doesn't have, at any depth; never if none. */
-type Missing<W, S> = W extends readonly (infer WItem)[]
-  ? Missing<WItem, S extends readonly (infer SItem)[] ? SItem : never>
-  : W extends object
-    ? {
-        [K in keyof W]-?: K extends AllKeys<S>
-          ? Missing<W[K], At<S, K>>
-          : string extends K
-            ? Missing<W[K], At<S, AllKeys<S>>> // a Record<string, …>: compare with each of the server's values
-            : K;
-      }[keyof W]
-    : never;
 /** What the server sends for S lacks these fields of the web's W. */
 type MissingSent<W, S> = Missing<W, Json<S>>;
 /** Fails, naming the field, when the web's type has a field the server doesn't send. */
