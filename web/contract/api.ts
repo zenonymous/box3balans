@@ -12,6 +12,10 @@
  * route reshapes (yearAnswer, incomeAnswer), else the domain type it returns. Sync results reach
  * the web as stored with a connection or wallet (`lastResult`), so one stored by an older version
  * can lack fields added since: a field added to them later should be optional on the web.
+ *
+ * Shrinking: a type that has moved to @box3balans/contract has no copy left to check here; the server
+ * checks it instead (server/test/contract.test.ts, and `sends` in the routes). This file goes once
+ * the last group has moved (ADR 0014, #121).
  */
 import type * as Web from "../src/api";
 import type * as WebLabels from "../src/labels";
@@ -20,7 +24,6 @@ import type * as Box3Actual from "../../server/src/domain/box3Actual.js";
 import type * as Dossier from "../../server/src/domain/dossier.js";
 import type * as History from "../../server/src/domain/history.js";
 import type * as Household from "../../server/src/domain/household.js";
-import type * as Ledger from "../../server/src/domain/ledger.js";
 import type * as MetalProducts from "../../server/src/domain/metal-products.js";
 import type * as Peildatum from "../../server/src/domain/peildatum.js";
 import type * as Performance from "../../server/src/domain/performance.js";
@@ -54,13 +57,11 @@ type ActualReturnSent = Box3YearSent["actualReturn"];
 type IncomeSent = ReturnType<typeof AnalyticsRoutes.incomeAnswer>;
 type IncomeEventSent = IncomeSent["events"][number];
 
-export const txType: Web.TxType = sent<Ledger.TxType>();
 export const person: Web.Person = sent<Household.Person>();
 export const attributionNote: Web.AttributionNote = sent<Household.AttributionNote>();
 export const accountYear: Web.AccountYear = sent<Yearly.AccountYear>();
 export const bankYear: Web.BankYear = sent<Bank.BankYear>();
 export const bankImport: Web.BankImport = sent<Bank.BankImport>();
-export const yearField: Web.YearField = sent<YearStatement.YearField>();
 export const yearStatement: Web.YearStatement = sent<YearStatement.YearStatement>();
 export const assetCandidate: Web.AssetCandidate = sent<Prices.AssetCandidate>();
 export const holding: Web.Holding = sent<Portfolio.Holding>();
@@ -93,13 +94,11 @@ export const yearlyOnlyKind: YearlyOnlyWeb = sent<YearlyOnlyServer>();
 export const yearlyOnlyKindBack: YearlyOnlyServer = sent<YearlyOnlyWeb>();
 
 export type FieldsSent = [
-  NoneMissing<MissingSent<Web.TxType, Ledger.TxType>>,
   NoneMissing<MissingSent<Web.Person, Household.Person>>,
   NoneMissing<MissingSent<Web.AttributionNote, Household.AttributionNote>>,
   NoneMissing<MissingSent<Web.AccountYear, Yearly.AccountYear>>,
   NoneMissing<MissingSent<Web.BankYear, Bank.BankYear>>,
   NoneMissing<MissingSent<Web.BankImport, Bank.BankImport>>,
-  NoneMissing<MissingSent<Web.YearField, YearStatement.YearField>>,
   NoneMissing<MissingSent<Web.YearStatement, YearStatement.YearStatement>>,
   NoneMissing<MissingSent<Web.AssetCandidate, Prices.AssetCandidate>>,
   NoneMissing<MissingSent<Web.Holding, Portfolio.Holding>>,

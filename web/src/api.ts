@@ -1,3 +1,14 @@
+import type {
+  AccountKind,
+  AccountOwner,
+  AssetClass,
+  Box3Category,
+  Custody,
+  MetalName,
+  ProviderId,
+  TxType,
+  YearField,
+} from "@box3balans/contract";
 import { getLang } from "./i18n";
 
 export class ApiError extends Error {
@@ -64,26 +75,10 @@ export const post = <T>(url: string, body?: unknown) => api<T>("POST", url, body
 export const put = <T>(url: string, body: unknown) => api<T>("PUT", url, body);
 export const del = <T>(url: string) => api<T>("DELETE", url);
 
-// ---- Types mirroring the server responses ----
-
-export type AssetClass = "stock" | "etf" | "crypto" | "metal" | "cash" | "other";
-export type AccountKind =
-  | "broker"
-  | "exchange"
-  | "vault"
-  | "wallet"
-  | "bank"
-  | "physical"
-  | "other"
-  | "property"
-  | "receivable"
-  | "debt"
-  | "insurance";
-export type AccountOwner = "self" | "partner" | "joint" | "child";
-export type Custody = "together" | "self" | "self_half" | "partner";
-export type TxType =
-  "buy" | "sell" | "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "dividend" | "reward" | "fee" | "split";
-export type MetalName = "gold" | "silver" | "platinum" | "palladium";
+// ---- Types of the API's answers ----
+// Those from @box3balans/contract are the API's own (ADR 0014); the rest still mirror the server and
+// move there one group of routes at a time (#121).
+export type { AccountKind, AccountOwner, AssetClass, Box3Category, Custody, MetalName, ProviderId, TxType, YearField };
 
 export interface User {
   id: number;
@@ -160,8 +155,6 @@ export interface BankImport {
   needsClosingBalance: boolean;
   warnings: string[];
 }
-
-export type YearField = "valueEur" | "inEur" | "outEur" | "incomeEur" | "costsEur";
 
 /** What the server found in the text of a year statement (PDF), for the user to pick from. */
 export interface YearStatement {
@@ -359,8 +352,6 @@ export interface MetalsOverview {
     pnlEur: string | null;
   }[];
 }
-
-export type ProviderId = "bitvavo" | "kraken" | "coinbase" | "ibkr" | "bitpanda" | "bitstamp" | "bybit";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -600,8 +591,6 @@ export interface IncomeResponse {
     netEur: string;
   }[];
 }
-
-export type Box3Category = "bank" | "other" | "exempt" | "excluded";
 
 export interface Box3Rates {
   bankPct: string;
