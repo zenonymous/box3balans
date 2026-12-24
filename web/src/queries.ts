@@ -3,6 +3,7 @@ import {
   get,
   type Account,
   type Asset,
+  type AuthState,
   type Holding,
   type MetalsOverview,
   type RefreshStatus,
@@ -74,7 +75,7 @@ export function useInvalidateAll() {
 /** Demo mode (DEMO=true on the server): example data, made-up prices. Known once signed in. */
 export function useDemo(): boolean {
   const qc = useQueryClient();
-  return qc.getQueryData<{ demo?: boolean }>(["auth"])?.demo ?? false;
+  return qc.getQueryData<AuthState>(["auth"])?.demo ?? false;
 }
 
 /**
@@ -83,6 +84,6 @@ export function useDemo(): boolean {
  * screen wouldn't change.
  */
 export function switchSession(qc: QueryClient, user: User | null) {
-  qc.setQueryData(["auth"], (s: Record<string, unknown> | undefined) => ({ ...s, needsSetup: false, user }));
+  qc.setQueryData<AuthState>(["auth"], (s) => s && { ...s, needsSetup: false, user });
   qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
 }

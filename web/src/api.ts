@@ -72,21 +72,27 @@ export const downloadHref = (url: string) =>
 
 // T is what the answer holds; for post, B is what the body holds. Both are the contract's types.
 export const get = <T>(url: string) => api<T>("GET", url);
-export const post = <T, B = unknown>(url: string, body?: B) => api<T>("POST", url, body ?? {});
+export function post<T>(url: string, body?: unknown): Promise<T>;
+/** With the body's type B, the body has to be there. */
+export function post<T, B>(url: string, body: B): Promise<T>;
+export function post<T>(url: string, body?: unknown): Promise<T> {
+  return api<T>("POST", url, body ?? {});
+}
 export const put = <T>(url: string, body: unknown) => api<T>("PUT", url, body);
 export const del = <T>(url: string) => api<T>("DELETE", url);
 
-// ---- Types of the API's answers ----
+// ---- Types of the API's answers and request bodies ----
 // Those from @box3balans/contract are the API's own (ADR 0014); the rest still mirror the server and
 // move there one group of routes at a time (#121).
 export type { AccountKind, AccountOwner, AssetClass, Box3Category, Custody, MetalName, ProviderId, TxType, YearField };
 export type {
   AuthState,
+  Lang,
   LoginBody,
   Ok,
   PasswordChangeBody,
   RecoveryCodes,
-  RecoveryCodesBody,
+  RecoveryCodesRenewBody,
   SetupBody,
   SignedIn,
   TwoFactorDisableBody,

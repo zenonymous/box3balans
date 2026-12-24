@@ -44,7 +44,7 @@ describe("what the requests carry", () => {
     expectTypeOf<z.input<typeof Auth.loginBody>>().toEqualTypeOf<Contract.LoginBody>();
     expectTypeOf<z.input<typeof Auth.twoFactorEnableBody>>().toEqualTypeOf<Contract.TwoFactorEnableBody>();
     expectTypeOf<z.input<typeof Auth.twoFactorDisableBody>>().toEqualTypeOf<Contract.TwoFactorDisableBody>();
-    expectTypeOf<z.input<typeof Auth.recoveryCodesBody>>().toEqualTypeOf<Contract.RecoveryCodesBody>();
+    expectTypeOf<z.input<typeof Auth.recoveryCodesRenewBody>>().toEqualTypeOf<Contract.RecoveryCodesRenewBody>();
     expectTypeOf<z.input<typeof Auth.passwordChangeBody>>().toEqualTypeOf<Contract.PasswordChangeBody>();
   });
 });

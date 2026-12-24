@@ -30,17 +30,15 @@ const sent = (api: ReturnType<typeof show>, url: string) =>
   api.requests.filter((r) => r.method === "POST" && r.url === url).map((r) => r.body);
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const signedIn: SignedIn = { user: { id: 1, username: "sanne" } };
+/** The first start: no user yet, and creating one takes the setup code from the log. */
+const firstStart: AuthState = { needsSetup: true, needsSetupCode: true, user: null, language: "nl", demo: false };
+/** There is a user, and no one is signed in. */
+const signedOut: AuthState = { ...firstStart, needsSetup: false, needsSetupCode: false };
 
 describe("first start and signing in", () => {
   it("creates the first account only with matching passwords and the setup code", async () => {
     const api = show({
-      "GET /api/auth/state": reply<AuthState>({
-        needsSetup: true,
-        needsSetupCode: true,
-        user: null,
-        language: "nl",
-        demo: false,
-      }),
+      "GET /api/auth/state": firstStart,
       "POST /api/auth/setup": signedIn,
     });
     expect(await screen.findByRole("heading", { name: "Welkom: maak je account aan" })).toBeTruthy();
@@ -70,13 +68,7 @@ describe("first start and signing in", () => {
   it("says what the server found wrong, without its field names, and announces it", async () => {
     let answer!: (r: Response) => void;
     show({
-      "GET /api/auth/state": reply<AuthState>({
-        needsSetup: true,
-        needsSetupCode: true,
-        user: null,
-        language: "nl",
-        demo: false,
-      }),
+      "GET /api/auth/state": firstStart,
       "POST /api/auth/setup": reply<SignedIn>(() => new Promise<Response>((r) => (answer = r))),
     });
     await screen.findByLabelText("Gebruikersnaam");
@@ -107,13 +99,7 @@ describe("first start and signing in", () => {
   it("asks for the authenticator code when the account has two-step verification", async () => {
     let attempts = 0;
     const api = show({
-      "GET /api/auth/state": reply<AuthState>({
-        needsSetup: false,
-        needsSetupCode: false,
-        user: null,
-        language: "nl",
-        demo: false,
-      }),
+      "GET /api/auth/state": signedOut,
       "POST /api/auth/login": reply<SignedIn, LoginBody>((body) => {
         attempts++;
         return body.code ? signedIn : Response.json({ error: "Code nodig", needsCode: true }, { status: 401 });

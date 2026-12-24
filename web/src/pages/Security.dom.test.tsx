@@ -18,7 +18,6 @@ const sent = (api: ReturnType<typeof showPage>, method: string, url: string) =>
 
 const newKey: TwoFactorSetup = {
   secret: "ABCDEFGHIJKLMNOP",
-  uri: "otpauth://totp/Box3balans%3Ademo?secret=ABCDEFGHIJKLMNOP&issuer=Box3balans&algorithm=SHA1&digits=6&period=30",
   qrSvg: "<svg/>",
 };
 

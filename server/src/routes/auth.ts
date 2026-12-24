@@ -47,7 +47,7 @@ export const loginBody = credentials.extend({ code: z.string().trim().max(20).op
 // Left out, the password is "", which identity.checkPassword refuses like any wrong one.
 export const twoFactorEnableBody = z.object({ code: codeField, password: z.string().max(256).default("") });
 export const twoFactorDisableBody = z.object({ code: codeField, password: z.string().max(256) });
-export const recoveryCodesBody = z.object({ code: codeField });
+export const recoveryCodesRenewBody = z.object({ code: codeField });
 export const passwordChangeBody = z.object({ current: z.string(), next: newPassword });
 
 export async function authRoutes(app: FastifyInstance) {
@@ -149,7 +149,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // New recovery codes take a code too, for the same reason.
   app.post("/2fa/recovery-codes", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req) => {
-    const { code } = recoveryCodesBody.parse(req.body);
+    const { code } = recoveryCodesRenewBody.parse(req.body);
     if (!(await identity.verifyCode(req.user!.id, code)))
       throw new HttpError(400, tr("That code isn't right, or was already used"));
     return sends<Contract.RecoveryCodes>()({ recoveryCodes: await renewRecoveryCodes(db, secrets, req.user!.id) });

@@ -1,12 +1,14 @@
 import { Fragment, cloneElement, createElement, type ReactElement, type ReactNode } from "react";
+import type { Lang } from "../api";
 import { NL } from "./nl";
 
 /**
  * Texts are written in English in the code and translated with the dictionary in nl.ts, keyed by
  * the English text. The app is Dutch unless the language is set to English (Settings). The language
  * is stored on the server (server messages use it too) and cached here, so the first paint is right.
+ * The languages are the API's own (Lang, in the contract).
  */
-export type Lang = "nl" | "en";
+export type { Lang };
 const KEY = "lang";
 
 function initial(): Lang {

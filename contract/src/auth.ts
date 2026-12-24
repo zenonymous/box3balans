@@ -46,9 +46,7 @@ export interface TwoFactorStatus {
 export interface TwoFactorSetup {
   /** The key, for typing in by hand. */
   secret: string;
-  /** The otpauth:// link with the key: what the QR code holds. */
-  uri: string;
-  /** The QR code, as SVG. */
+  /** The QR code with the key, as SVG. */
   qrSvg: string;
 }
 
@@ -96,7 +94,7 @@ export interface TwoFactorDisableBody {
 }
 
 /** New recovery codes (POST /api/auth/2fa/recovery-codes). */
-export interface RecoveryCodesBody {
+export interface RecoveryCodesRenewBody {
   /** A code from the app, or a recovery code. */
   code: string;
 }

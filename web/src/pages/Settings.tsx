@@ -9,7 +9,7 @@ import {
   type Ok,
   type PasswordChangeBody,
   type RecoveryCodes,
-  type RecoveryCodesBody,
+  type RecoveryCodesRenewBody,
   type TwoFactorDisableBody,
   type TwoFactorEnableBody,
   type TwoFactorSetup,
@@ -510,7 +510,7 @@ function TwoFactorCard() {
                       await post<TwoFactorStatus, TwoFactorDisableBody>("/api/auth/2fa/disable", { password, code });
                     else
                       setCodes(
-                        (await post<RecoveryCodes, RecoveryCodesBody>("/api/auth/2fa/recovery-codes", { code }))
+                        (await post<RecoveryCodes, RecoveryCodesRenewBody>("/api/auth/2fa/recovery-codes", { code }))
                           .recoveryCodes,
                       );
                     setMode(null);
