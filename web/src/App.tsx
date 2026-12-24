@@ -1,7 +1,16 @@
 import { lazy, useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, get, post, setUnauthorizedHandler, type AuthState, type SignedIn } from "./api";
+import {
+  ApiError,
+  get,
+  post,
+  setUnauthorizedHandler,
+  type AuthState,
+  type LoginBody,
+  type SetupBody,
+  type SignedIn,
+} from "./api";
 import { Layout } from "./components/Layout";
 import { switchSession } from "./queries";
 import { Alert, Button, Field, Input, Spinner } from "./components/ui";
@@ -130,12 +139,18 @@ export function Login({ setup, needsCode: needsSetupCode }: { setup: boolean; ne
     if (setup && password !== confirm) return fail(t("Passwords do not match"), "confirm");
     setBusy(true);
     try {
-      const { user } = await post<SignedIn>(setup ? "/api/auth/setup" : "/api/auth/login", {
-        username,
-        password,
-        ...(needsCode ? { code } : {}),
-        ...(setup && needsSetupCode ? { setupCode } : {}),
-      });
+      // A field left undefined isn't sent: JSON leaves it out.
+      const { user } = setup
+        ? await post<SignedIn, SetupBody>("/api/auth/setup", {
+            username,
+            password,
+            setupCode: needsSetupCode ? setupCode : undefined,
+          })
+        : await post<SignedIn, LoginBody>("/api/auth/login", {
+            username,
+            password,
+            code: needsCode ? code : undefined,
+          });
       switchSession(qc, user);
     } catch (err) {
       if (err instanceof ApiError && err.data?.needsCode) {

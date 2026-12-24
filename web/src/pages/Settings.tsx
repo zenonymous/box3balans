@@ -1,7 +1,20 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { downloadHref, get, put, post, type RecoveryCodes, type TwoFactorSetup, type TwoFactorStatus } from "../api";
+import {
+  downloadHref,
+  get,
+  put,
+  post,
+  type Ok,
+  type PasswordChangeBody,
+  type RecoveryCodes,
+  type RecoveryCodesBody,
+  type TwoFactorDisableBody,
+  type TwoFactorEnableBody,
+  type TwoFactorSetup,
+  type TwoFactorStatus,
+} from "../api";
 import { downloadFile } from "../download";
 import { RefreshButton } from "../components/RefreshButton";
 import {
@@ -429,7 +442,7 @@ function TwoFactorCard() {
               onSubmit={(e) => {
                 e.preventDefault();
                 void act(async () => {
-                  const r = await post<RecoveryCodes>("/api/auth/2fa/enable", { code, password });
+                  const r = await post<RecoveryCodes, TwoFactorEnableBody>("/api/auth/2fa/enable", { code, password });
                   setSetup(null);
                   setCodes(r.recoveryCodes);
                 });
@@ -493,8 +506,13 @@ function TwoFactorCard() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   void act(async () => {
-                    if (mode === "off") await post("/api/auth/2fa/disable", { password, code });
-                    else setCodes((await post<RecoveryCodes>("/api/auth/2fa/recovery-codes", { code })).recoveryCodes);
+                    if (mode === "off")
+                      await post<TwoFactorStatus, TwoFactorDisableBody>("/api/auth/2fa/disable", { password, code });
+                    else
+                      setCodes(
+                        (await post<RecoveryCodes, RecoveryCodesBody>("/api/auth/2fa/recovery-codes", { code }))
+                          .recoveryCodes,
+                      );
                     setMode(null);
                   });
                 }}
@@ -535,7 +553,7 @@ function PasswordCard() {
     e.preventDefault();
     if (f.next !== f.confirm) return setMsg({ ok: false, text: t("New passwords do not match") });
     try {
-      await post("/api/auth/password", { current: f.current, next: f.next });
+      await post<Ok, PasswordChangeBody>("/api/auth/password", { current: f.current, next: f.next });
       setF({ current: "", next: "", confirm: "" });
       setMsg({ ok: true, text: t("Password changed. Other sessions were signed out.") });
     } catch (err) {

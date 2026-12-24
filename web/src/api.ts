@@ -70,8 +70,9 @@ export async function pollUntil<T>(
 export const downloadHref = (url: string) =>
   __STATIC_DEMO__ ? `${import.meta.env.BASE_URL}data/${getLang()}/files/${url.split("/").pop()}` : url;
 
+// T is what the answer holds; for post, B is what the body holds. Both are the contract's types.
 export const get = <T>(url: string) => api<T>("GET", url);
-export const post = <T>(url: string, body?: unknown) => api<T>("POST", url, body ?? {});
+export const post = <T, B = unknown>(url: string, body?: B) => api<T>("POST", url, body ?? {});
 export const put = <T>(url: string, body: unknown) => api<T>("PUT", url, body);
 export const del = <T>(url: string) => api<T>("DELETE", url);
 
@@ -79,7 +80,21 @@ export const del = <T>(url: string) => api<T>("DELETE", url);
 // Those from @box3balans/contract are the API's own (ADR 0014); the rest still mirror the server and
 // move there one group of routes at a time (#121).
 export type { AccountKind, AccountOwner, AssetClass, Box3Category, Custody, MetalName, ProviderId, TxType, YearField };
-export type { AuthState, RecoveryCodes, SignedIn, TwoFactorSetup, TwoFactorStatus, User } from "@box3balans/contract";
+export type {
+  AuthState,
+  LoginBody,
+  Ok,
+  PasswordChangeBody,
+  RecoveryCodes,
+  RecoveryCodesBody,
+  SetupBody,
+  SignedIn,
+  TwoFactorDisableBody,
+  TwoFactorEnableBody,
+  TwoFactorSetup,
+  TwoFactorStatus,
+  User,
+} from "@box3balans/contract";
 
 export interface Account {
   id: number;

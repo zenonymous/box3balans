@@ -39,9 +39,19 @@ const newPassword = z
   .min(12, { error: () => tr("Password must be at least 12 characters") })
   .max(256);
 
+const codeField = z.string().trim().min(1).max(20);
+
+// What each route takes. A type test keeps each equal to the contract's type (test/contract.test.ts).
+export const setupBody = credentials.extend({ password: newPassword, setupCode: z.string().trim().max(64).optional() });
+export const loginBody = credentials.extend({ code: z.string().trim().max(20).optional() });
+// Left out, the password is "", which identity.checkPassword refuses like any wrong one.
+export const twoFactorEnableBody = z.object({ code: codeField, password: z.string().max(256).default("") });
+export const twoFactorDisableBody = z.object({ code: codeField, password: z.string().max(256) });
+export const recoveryCodesBody = z.object({ code: codeField });
+export const passwordChangeBody = z.object({ current: z.string(), next: newPassword });
+
 export async function authRoutes(app: FastifyInstance) {
   const { db, config, secrets, setup } = app.deps;
-  const codeBody = z.object({ code: z.string().trim().min(1).max(20) });
   const identity = app.identity;
   const startSession = async (reply: FastifyReply, userId: number) => {
     const { token, expiresAt } = await createSession(db, userId, config.SESSION_DAYS);
@@ -70,9 +80,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // First-run: creates the single user. Refused once a user exists.
   app.post("/setup", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (req, reply) => {
-    const body = credentials
-      .extend({ password: newPassword, setupCode: z.string().trim().max(64).optional() })
-      .parse(req.body);
+    const body = setupBody.parse(req.body);
     await ensureSetupCode(db, setup, config.SETUP_CODE, app.log);
     // Without the code from the log, someone else on the network can't claim a fresh install.
     if (setup.code && !isSetupCode(setup.code, body.setupCode))
@@ -88,7 +96,7 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.post("/login", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req, reply) => {
-    const body = credentials.extend({ code: z.string().trim().max(20).optional() }).parse(req.body);
+    const body = loginBody.parse(req.body);
     const user = await checkCredentials(db, body.username, body.password);
     if (!user) throw new HttpError(401, tr("Invalid username or password"));
     // With a second factor, the password alone isn't enough: ask for the code.
@@ -116,7 +124,7 @@ export async function authRoutes(app: FastifyInstance) {
   // too (one of them may be why), and this browser gets a fresh one, as with a new password.
   app.post("/2fa/enable", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req, reply) => {
     if (config.DEMO) throw notInDemo();
-    const { code, password } = codeBody.extend({ password: z.string().max(256).default("") }).parse(req.body);
+    const { code, password } = twoFactorEnableBody.parse(req.body);
     await identity.checkPassword(req.user!.id, password);
     const recoveryCodes = await enableTwoFactor(db, secrets, req.user!.id, code);
     if (!recoveryCodes)
@@ -128,7 +136,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // Turning it off takes the password and a code, so a left-open session isn't enough.
   app.post("/2fa/disable", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req, reply) => {
-    const { password, code } = codeBody.extend({ password: z.string().max(256) }).parse(req.body);
+    const { password, code } = twoFactorDisableBody.parse(req.body);
     // Already off: no code can be right (as before), and nothing to sign out for.
     if (!(await isTwoFactorEnabled(db, req.user!.id)))
       throw new HttpError(400, tr("That code isn't right, or was already used"));
@@ -141,7 +149,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   // New recovery codes take a code too, for the same reason.
   app.post("/2fa/recovery-codes", { config: { rateLimit: { max: 10, timeWindow: "5 minutes" } } }, async (req) => {
-    const { code } = codeBody.parse(req.body);
+    const { code } = recoveryCodesBody.parse(req.body);
     if (!(await identity.verifyCode(req.user!.id, code)))
       throw new HttpError(400, tr("That code isn't right, or was already used"));
     return sends<Contract.RecoveryCodes>()({ recoveryCodes: await renewRecoveryCodes(db, secrets, req.user!.id) });
@@ -155,7 +163,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   app.post("/password", { config: { rateLimit: { max: 5, timeWindow: "5 minutes" } } }, async (req, reply) => {
     if (config.DEMO) throw notInDemo();
-    const body = z.object({ current: z.string(), next: newPassword }).parse(req.body);
+    const body = passwordChangeBody.parse(req.body);
     const ok = await changePassword(db, req.user!.id, body.current, body.next);
     if (!ok) throw new HttpError(400, tr("Current password is incorrect"));
     await startSession(reply, req.user!.id);

@@ -59,3 +59,51 @@ export interface TwoFactorSetup {
 export interface RecoveryCodes {
   recoveryCodes: string[];
 }
+
+// What the requests carry. The server checks each with zod; a type test keeps the schema and the type
+// here equal (server/test/contract.test.ts).
+
+/** Creating the first account (POST /api/auth/setup). */
+export interface SetupBody {
+  username: string;
+  /** At least 12 characters. */
+  password: string;
+  /** The code from the app's log, while the state says it's needed (needsSetupCode). */
+  setupCode?: string;
+}
+
+/** Signing in (POST /api/auth/login). */
+export interface LoginBody {
+  username: string;
+  password: string;
+  /** With two-step verification on: a code from the app, or a recovery code, once the server asks. */
+  code?: string;
+}
+
+/** Turning two-step verification on (POST /api/auth/2fa/enable). */
+export interface TwoFactorEnableBody {
+  /** A code from the app, which confirms the new key. */
+  code: string;
+  /** Your password. Left out, it counts as a wrong one. */
+  password?: string;
+}
+
+/** Turning two-step verification off (POST /api/auth/2fa/disable). */
+export interface TwoFactorDisableBody {
+  /** A code from the app, or a recovery code. */
+  code: string;
+  password: string;
+}
+
+/** New recovery codes (POST /api/auth/2fa/recovery-codes). */
+export interface RecoveryCodesBody {
+  /** A code from the app, or a recovery code. */
+  code: string;
+}
+
+/** Changing the password (POST /api/auth/password). */
+export interface PasswordChangeBody {
+  current: string;
+  /** At least 12 characters. */
+  next: string;
+}
