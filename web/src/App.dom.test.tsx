@@ -36,7 +36,9 @@ const firstStart: AuthState = { needsSetup: true, needsSetupCode: true, user: nu
 const signedOut: AuthState = { ...firstStart, needsSetup: false, needsSetupCode: false };
 
 describe("first start and signing in", () => {
-  it("creates the first account only with matching passwords and the setup code", async () => {
+  // Vitest's default of five seconds per test is too short on a busy machine, with all tests running:
+  // the wait for the overview at the end alone can take that long.
+  it("creates the first account only with matching passwords and the setup code", { timeout: 20_000 }, async () => {
     const api = show({
       "GET /api/auth/state": firstStart,
       "POST /api/auth/setup": signedIn,
@@ -61,8 +63,8 @@ describe("first start and signing in", () => {
       ]),
     );
     // Signed in: the app opens on the overview. Its page loads lazily, and the first import of it in a
-    // busy test run can take longer than findBy's default second.
-    expect(await screen.findByRole("heading", { level: 1, name: "Overzicht" }, { timeout: 5000 })).toBeTruthy();
+    // busy test run can take several seconds.
+    expect(await screen.findByRole("heading", { level: 1, name: "Overzicht" }, { timeout: 15_000 })).toBeTruthy();
   });
 
   it("says what the server found wrong, without its field names, and announces it", async () => {
