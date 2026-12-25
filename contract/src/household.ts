@@ -2,7 +2,10 @@
 
 import type { Custody } from "./common.js";
 
-/** Someone in the household (GET /api/household lists them in the order they were added). */
+/**
+ * Someone in the household: GET /api/household lists them in the order they were added, and POST
+ * /api/household and PUT /api/household/:id send the one added or changed.
+ */
 export interface Person {
   id: number;
   name: string;

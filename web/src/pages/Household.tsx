@@ -125,7 +125,7 @@ function ChildRow({ child }: { child: Person | null }) {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setError(undefined);
-    // Written out field by field, so satisfies checks their names: a spread's fields aren't checked.
+    // Written out so satisfies checks the names, which spreading f wouldn't. Adding a child sends them with the role.
     const fields = { name: f.name, birthDate: f.birthDate || null, custody: f.custody } satisfies PersonUpdateBody;
     try {
       if (child) await put<Person, PersonUpdateBody>(`/api/household/${child.id}`, fields);
