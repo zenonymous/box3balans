@@ -8,6 +8,7 @@ import type { AssetClassKey } from "../src/domain/portfolio.js";
 import type { Language } from "../src/domain/settings.js";
 import type { YearField } from "../src/import/yearStatement.js";
 import type * as Auth from "../src/routes/auth.js";
+import type * as Household from "../src/routes/household.js";
 
 // The contract's types against the server's own (ADR 0014). Checked by `npm run typecheck`: running
 // these tests only shows that they compile. Each comparison goes both ways, so a word added on one
@@ -46,5 +47,10 @@ describe("what the requests carry", () => {
     expectTypeOf<z.input<typeof Auth.twoFactorDisableBody>>().toEqualTypeOf<Contract.TwoFactorDisableBody>();
     expectTypeOf<z.input<typeof Auth.recoveryCodesRenewBody>>().toEqualTypeOf<Contract.RecoveryCodesRenewBody>();
     expectTypeOf<z.input<typeof Auth.passwordChangeBody>>().toEqualTypeOf<Contract.PasswordChangeBody>();
+  });
+
+  it("the household", () => {
+    expectTypeOf<z.input<typeof Household.personCreateBody>>().toEqualTypeOf<Contract.PersonCreateBody>();
+    expectTypeOf<z.input<typeof Household.personUpdateBody>>().toEqualTypeOf<Contract.PersonUpdateBody>();
   });
 });

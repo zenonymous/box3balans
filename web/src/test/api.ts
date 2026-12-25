@@ -10,7 +10,7 @@ type Answered<T> = T | Response | Promise<T | Response>;
  * function returns is checked for missing and wrong fields only. At runtime it is the answer itself.
  *
  *     "GET /api/assets/search": reply<AssetCandidate[]>([…]),
- *     "POST /api/household": reply<Person, { name: string }>((body) => ({ id: 3, name: body.name, … })),
+ *     "POST /api/household": reply<Person, PersonCreateBody>((body) => ({ id: 3, name: body.name, … })),
  */
 export const reply = <T, B = unknown>(answer: T | ((body: B) => Answered<T>)) => answer;
 

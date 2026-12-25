@@ -10,12 +10,14 @@ import { tr } from "../i18n/index.js";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: () => tr("Use YYYY-MM-DD") });
 
-const body = z.object({
+// What each route takes. A type test keeps each equal to the contract's type (test/contract.test.ts).
+export const personCreateBody = z.object({
   name: z.string().trim().min(1).max(100),
   role: z.enum(["self", "partner", "child"]),
   birthDate: isoDate.nullish(),
   custody: z.enum(["together", "self", "self_half", "partner"]).optional(),
 });
+export const personUpdateBody = personCreateBody.omit({ role: true }).partial();
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
@@ -26,7 +28,7 @@ export async function householdRoutes(app: FastifyInstance) {
   app.get("/", async () => sends<Contract.Person[]>()(await db.select().from(persons).orderBy(asc(persons.id))));
 
   app.post("/", async (req) => {
-    const data = body.parse(req.body);
+    const data = personCreateBody.parse(req.body);
     if (data.role !== "child") {
       const [exists] = await db.select({ id: persons.id }).from(persons).where(eq(persons.role, data.role));
       if (exists)
@@ -45,7 +47,7 @@ export async function householdRoutes(app: FastifyInstance) {
 
   app.put("/:id", async (req) => {
     const { id } = idParam.parse(req.params);
-    const data = body.omit({ role: true }).partial().parse(req.body);
+    const data = personUpdateBody.parse(req.body);
     const before = found(await db.select().from(persons).where(eq(persons.id, id)), tr("Person"));
     const [row] = await db.update(persons).set(data).where(eq(persons.id, id)).returning();
     await audit(db, "person", id, "update", before, row);

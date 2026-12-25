@@ -70,7 +70,7 @@ export async function pollUntil<T>(
 export const downloadHref = (url: string) =>
   __STATIC_DEMO__ ? `${import.meta.env.BASE_URL}data/${getLang()}/files/${url.split("/").pop()}` : url;
 
-// T is what the answer holds; for post, B is what the body holds. Both are the contract's types.
+// T is what the answer holds; for post and put, B is what the body holds. Both are the contract's types.
 export const get = <T>(url: string) => api<T>("GET", url);
 export function post<T>(url: string, body?: unknown): Promise<T>;
 /** With the body's type B, the body has to be there. */
@@ -78,7 +78,7 @@ export function post<T, B>(url: string, body: B): Promise<T>;
 export function post<T>(url: string, body?: unknown): Promise<T> {
   return api<T>("POST", url, body ?? {});
 }
-export const put = <T>(url: string, body: unknown) => api<T>("PUT", url, body);
+export const put = <T, B = unknown>(url: string, body: B) => api<T>("PUT", url, body);
 export const del = <T>(url: string) => api<T>("DELETE", url);
 
 // ---- Types of the API's answers and request bodies ----
@@ -92,6 +92,8 @@ export type {
   Ok,
   PasswordChangeBody,
   Person,
+  PersonCreateBody,
+  PersonUpdateBody,
   RecoveryCodes,
   RecoveryCodesRenewBody,
   SetupBody,

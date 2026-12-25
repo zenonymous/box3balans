@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { del, post, put, type Custody, type Person } from "../api";
+import { del, post, put, type Custody, type Person, type PersonCreateBody, type PersonUpdateBody } from "../api";
 import { Alert, Button, Card, DateInput, Field, Input, PageHeader, Select, Spinner } from "../components/ui";
 import { date, todayIso } from "../format";
 import { t, tj } from "../i18n";
@@ -90,8 +90,8 @@ function PersonRow({
         if (role === "partner" && !confirm(t("Remove your partner? Their accounts become yours.")))
           return setName(person.name);
         await del(`/api/household/${person.id}`);
-      } else if (person) await put(`/api/household/${person.id}`, { name });
-      else if (name.trim()) await post("/api/household", { name, role });
+      } else if (person) await put<Person, PersonUpdateBody>(`/api/household/${person.id}`, { name });
+      else if (name.trim()) await post<Person, PersonCreateBody>("/api/household", { name, role });
       await invalidate();
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -125,11 +125,12 @@ function ChildRow({ child }: { child: Person | null }) {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setError(undefined);
-    const body = { ...f, birthDate: f.birthDate || null };
+    // Written out field by field, so satisfies checks their names: a spread's fields aren't checked.
+    const fields = { name: f.name, birthDate: f.birthDate || null, custody: f.custody } satisfies PersonUpdateBody;
     try {
-      if (child) await put(`/api/household/${child.id}`, body);
+      if (child) await put<Person, PersonUpdateBody>(`/api/household/${child.id}`, fields);
       else {
-        await post("/api/household", { ...body, role: "child" });
+        await post<Person, PersonCreateBody>("/api/household", { ...fields, role: "child" });
         setF({ name: "", birthDate: "", custody: "together" });
         setOpen(false);
       }
