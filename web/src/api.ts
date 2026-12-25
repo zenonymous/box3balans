@@ -91,6 +91,7 @@ export type {
   LoginBody,
   Ok,
   PasswordChangeBody,
+  Person,
   RecoveryCodes,
   RecoveryCodesRenewBody,
   SetupBody,
@@ -118,14 +119,6 @@ export interface Account {
   itemCount: number;
   latestYear: number | null;
   latestValueEur: string | null;
-}
-
-export interface Person {
-  id: number;
-  name: string;
-  role: "self" | "partner" | "child";
-  birthDate: string | null;
-  custody: Custody;
 }
 
 export interface AccountYear {

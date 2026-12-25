@@ -1,9 +1,11 @@
+import type * as Contract from "@box3balans/contract";
 import type { FastifyInstance } from "fastify";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { accounts, persons } from "../db/schema.js";
 import { audit } from "../lib/audit.js";
 import { found, HttpError } from "../lib/errors.js";
+import { sends } from "../lib/sent.js";
 import { tr } from "../i18n/index.js";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: () => tr("Use YYYY-MM-DD") });
@@ -21,7 +23,7 @@ const idParam = z.object({ id: z.coerce.number().int().positive() });
 export async function householdRoutes(app: FastifyInstance) {
   const { db } = app.deps;
 
-  app.get("/", async () => db.select().from(persons).orderBy(asc(persons.id)));
+  app.get("/", async () => sends<Contract.Person[]>()(await db.select().from(persons).orderBy(asc(persons.id))));
 
   app.post("/", async (req) => {
     const data = body.parse(req.body);
@@ -38,7 +40,7 @@ export async function householdRoutes(app: FastifyInstance) {
       .values({ ...data, birthDate: data.role === "child" ? (data.birthDate ?? null) : null })
       .returning();
     await audit(db, "person", row!.id, "create", null, row);
-    return row;
+    return sends<Contract.Person>()(row!);
   });
 
   app.put("/:id", async (req) => {
@@ -47,7 +49,8 @@ export async function householdRoutes(app: FastifyInstance) {
     const before = found(await db.select().from(persons).where(eq(persons.id, id)), tr("Person"));
     const [row] = await db.update(persons).set(data).where(eq(persons.id, id)).returning();
     await audit(db, "person", id, "update", before, row);
-    return row;
+    // The person was found just before, so the update has its row.
+    return sends<Contract.Person>()(row!);
   });
 
   app.delete("/:id", async (req) => {
@@ -65,6 +68,6 @@ export async function householdRoutes(app: FastifyInstance) {
       await trx.delete(persons).where(eq(persons.id, id));
     });
     await audit(db, "person", id, "delete", before, null);
-    return { ok: true };
+    return sends<Contract.Ok>()({ ok: true });
   });
 }

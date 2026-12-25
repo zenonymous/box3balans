@@ -57,7 +57,6 @@ type ActualReturnSent = Box3YearSent["actualReturn"];
 type IncomeSent = ReturnType<typeof AnalyticsRoutes.incomeAnswer>;
 type IncomeEventSent = IncomeSent["events"][number];
 
-export const person: Web.Person = sent<Household.Person>();
 export const attributionNote: Web.AttributionNote = sent<Household.AttributionNote>();
 export const accountYear: Web.AccountYear = sent<Yearly.AccountYear>();
 export const bankYear: Web.BankYear = sent<Bank.BankYear>();
@@ -94,7 +93,6 @@ export const yearlyOnlyKind: YearlyOnlyWeb = sent<YearlyOnlyServer>();
 export const yearlyOnlyKindBack: YearlyOnlyServer = sent<YearlyOnlyWeb>();
 
 export type FieldsSent = [
-  NoneMissing<MissingSent<Web.Person, Household.Person>>,
   NoneMissing<MissingSent<Web.AttributionNote, Household.AttributionNote>>,
   NoneMissing<MissingSent<Web.AccountYear, Yearly.AccountYear>>,
   NoneMissing<MissingSent<Web.BankYear, Bank.BankYear>>,
