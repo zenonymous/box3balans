@@ -49,10 +49,9 @@ export async function householdRoutes(app: FastifyInstance) {
     const { id } = idParam.parse(req.params);
     const data = personUpdateBody.parse(req.body);
     const before = found(await db.select().from(persons).where(eq(persons.id, id)), tr("Person"));
-    const [row] = await db.update(persons).set(data).where(eq(persons.id, id)).returning();
+    const row = found(await db.update(persons).set(data).where(eq(persons.id, id)).returning(), tr("Person"));
     await audit(db, "person", id, "update", before, row);
-    // The person was found just before, so the update has its row.
-    return sends<Contract.Person>()(row!);
+    return sends<Contract.Person>()(row);
   });
 
   app.delete("/:id", async (req) => {

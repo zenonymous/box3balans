@@ -408,3 +408,18 @@ describe("homes in the 2029 preview", () => {
     expect(row(2024)).toMatchObject({ resultEur: 60_720, propertyGainPendingEur: 0 });
   });
 });
+
+describe("the household", () => {
+  it("changes someone and answers with them, and answers 404 for someone who isn't there", async () => {
+    t = await createTestApp();
+    const kim = await ok("POST", "/api/household", { name: "Kim", role: "child", birthDate: "2015-05-01" });
+    expect(await ok("PUT", `/api/household/${kim.id}`, { name: "Kim de Vries", custody: "self_half" })).toMatchObject({
+      id: kim.id,
+      name: "Kim de Vries",
+      role: "child",
+      birthDate: "2015-05-01",
+      custody: "self_half",
+    });
+    expect((await t.api("PUT", `/api/household/${kim.id + 1}`, { name: "Lot" })).statusCode).toBe(404);
+  });
+});
