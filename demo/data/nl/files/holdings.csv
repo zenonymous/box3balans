@@ -1,11 +1,11 @@
 ﻿Asset,Symbol,Class,Account,Quantity,Unit,Price EUR,Value EUR,Cost EUR
-Bitcoin,BTC,crypto,Bitvavo,0.15,unit,98684.690000,14802.70,3214.67
-Bitcoin,BTC,crypto,Ledger,0.2999,unit,98684.690000,29595.54,6429.33
-iShares Core MSCI World UCITS ETF,IWDA,etf,DEGIRO,220,unit,111.190000,24461.80,18011.00
-Goud (fysiek),XAU,metal,Kluis thuis,92.487762,g,119.290000,11032.87,5340.00
-Ethereum,ETH,crypto,Bitvavo,2.542,unit,3786.120000,9624.32,4265.30
-Goud (in kluis),XAU,metal,Goldrepublic,50,g,119.290000,5964.50,2905.00
-ASML Holding,ASML,stock,DEGIRO,5,unit,907.960000,4539.80,3251.25
-Zilver (fysiek),XAG,metal,Kluis thuis,777.672225,g,1.514000,1177.40,720.00
+Bitcoin,BTC,crypto,Bitvavo,0.15,unit,93819.670000,14072.95,3214.67
+Bitcoin,BTC,crypto,Ledger,0.2999,unit,93819.670000,28136.52,6429.33
+iShares Core MSCI World UCITS ETF,IWDA,etf,DEGIRO,220,unit,113.690000,25011.80,18011.00
+Goud (fysiek),XAU,metal,Kluis thuis,92.487762,g,118.930000,10999.57,5340.00
+Ethereum,ETH,crypto,Bitvavo,2.542,unit,3686.290000,9370.55,4265.30
+Goud (in kluis),XAU,metal,Goldrepublic,50,g,118.930000,5946.50,2905.00
+ASML Holding,ASML,stock,DEGIRO,5,unit,919.890000,4599.45,3251.25
 Euro,EUR,cash,Bitvavo,423,EUR,1.000000,423.00,423.00
 Euro,EUR,cash,DEGIRO,740.3,EUR,1.000000,740.30,740.30
+Zilver (fysiek),XAG,metal,Kluis thuis,777.672225,g,1.433600,1114.87,720.00
