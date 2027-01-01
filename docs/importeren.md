@@ -70,6 +70,8 @@ Het **Financieel Jaaroverzicht van Rabobank** wordt ook herkend, op dezelfde man
 
 Het **rekeningoverzicht van Goldrepublic** over een heel jaar wordt ook herkend: het totaal op 1 januari en op 31 december, de stortingen, de opnames en de kosten (opslag, transactie- en handlingskosten) staan meteen aangevinkt. Wil je de aankopen en verkopen zelf, lees dezelfde pdf dan in bij [CSV-import](#csv-import).
 
+Bij het **jaaroverzicht van Ayvens Bank** staan per spaarrekening de saldi op 1 januari en 31 december en de ontvangen rente meteen aangevinkt.
+
 Box3balans zoekt bedragen naast een peildatum ("1 januari 2025", "31-12-2024") en naast woorden als _beginwaarde_, _eindwaarde_, _dividend_, _rente_, _inleg_, _onttrekkingen_ en _kosten_. Een bedrag op 31 december is de waarde op 1 januari van het jaar erna. Per bedrag kies je of het klopt en in welke kolom het hoort. Een pdf zonder tekst (een scan) of met een wachtwoord kan niet gelezen worden.
 
 **Help een overzicht herkennen.** Kent Box3balans een overzicht, dan staan de juiste bedragen meteen aangevinkt. Daarvoor is per aanbieder een voorbeeld van de tekst nodig. Kent Box3balans je overzicht nog niet, vink dan de juiste bedragen aan en kies onder de tabel _Help anderen dit overzicht in te lezen_. Box3balans maakt dan een bestand met de tekst van het overzicht:

@@ -70,6 +70,8 @@ For every account with values per year, except a home, _Read a year statement (P
 
 **Goldrepublic's account statement** over a whole year is recognised too: the total on 1 January and on 31 December, the deposits, the withdrawals and the costs (storage, transaction and handling costs) are ticked right away. If you want the purchases and sales themselves, read the same PDF in under [CSV import](#csv-import).
 
+For **Ayvens Bank's annual statement** the balances on 1 January and 31 December and the interest received are ticked for each savings account.
+
 Box3balans looks for amounts next to a reference date ("1 januari 2025", "31-12-2024") and next to words such as _beginwaarde_, _eindwaarde_, _dividend_, _rente_, _inleg_, _onttrekkingen_ and _kosten_ (starting value, end value, dividend, interest, deposits, withdrawals, costs). An amount on 31 December is the value on 1 January of the next year. Per amount you choose whether it's right and which column it belongs in. A PDF without text (a scan) or with a password can't be read.
 
 **Help recognise a statement.** If Box3balans knows a statement, the right amounts are ticked right away. That needs a sample of the text per provider. If Box3balans doesn't know your statement yet, tick the right amounts and choose _Help others read this statement_ below the table. Box3balans then makes a file with the statement's text:

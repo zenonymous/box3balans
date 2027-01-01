@@ -261,7 +261,7 @@ Which file to choose per bank, and how to track providers without a usable expor
 
 #### Annual statement as PDF
 
-For every account with values per year, except a home, _Read a year statement (PDF)_ reads the annual statement of your bank, broker or platform. The PDF is read in your browser and not stored ([ADR 0009](docs/en/adr/0009-pdf-lezen-in-de-browser.md)). ING's and Rabobank's annual statements and Goldrepublic's account statement are recognised; for other providers Box3balans offers the amounts next to a reference date or a word such as _beginwaarde_, and you tick what's right yourself. More: [Bringing data in](docs/en/importeren.md#annual-statement-as-pdf).
+For every account with values per year, except a home, _Read a year statement (PDF)_ reads the annual statement of your bank, broker or platform. The PDF is read in your browser and not stored ([ADR 0009](docs/en/adr/0009-pdf-lezen-in-de-browser.md)). The annual statements of ING, Rabobank and Ayvens Bank and Goldrepublic's account statement are recognised; for other providers Box3balans offers the amounts next to a reference date or a word such as _beginwaarde_, and you tick what's right yourself. More: [Bringing data in](docs/en/importeren.md#annual-statement-as-pdf).
 
 **Help recognise a statement or export.** If Box3balans doesn't know your annual statement or your broker's CSV yet, _Help others read this …_ makes a file to share, without your data:
 

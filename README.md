@@ -267,7 +267,7 @@ Welk bestand je per bank kiest, en hoe je aanbieders zonder bruikbare export bij
 
 #### Jaaroverzicht als pdf
 
-Bij elke rekening met waarden per jaar, behalve een woning, leest _Jaaroverzicht (pdf) inlezen_ het jaaroverzicht van je bank, broker of platform. De pdf wordt in je browser gelezen en niet bewaard ([ADR 0009](docs/adr/0009-pdf-lezen-in-de-browser.md)). De jaaroverzichten van ING en Rabobank en het rekeningoverzicht van Goldrepublic worden herkend; bij andere aanbieders biedt Box3balans de bedragen naast een peildatum of een woord als _beginwaarde_ aan, en vink je zelf aan wat klopt. Meer: [Gegevens binnenhalen](docs/importeren.md#jaaroverzicht-als-pdf).
+Bij elke rekening met waarden per jaar, behalve een woning, leest _Jaaroverzicht (pdf) inlezen_ het jaaroverzicht van je bank, broker of platform. De pdf wordt in je browser gelezen en niet bewaard ([ADR 0009](docs/adr/0009-pdf-lezen-in-de-browser.md)). De jaaroverzichten van ING, Rabobank en Ayvens Bank en het rekeningoverzicht van Goldrepublic worden herkend; bij andere aanbieders biedt Box3balans de bedragen naast een peildatum of een woord als _beginwaarde_ aan, en vink je zelf aan wat klopt. Meer: [Gegevens binnenhalen](docs/importeren.md#jaaroverzicht-als-pdf).
 
 **Help een overzicht of export herkennen.** Kent Box3balans je jaaroverzicht of de CSV van je broker nog niet, dan maakt _Help anderen dit … in te lezen_ een bestand om te delen, zonder je gegevens:
 

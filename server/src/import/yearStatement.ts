@@ -54,6 +54,38 @@ export interface StatementTemplate {
   read?: (pages: StatementPage[]) => { year: number | null; found: FoundValue[] } | null;
 }
 
+const AYVENS_HEADER = /Saldo per 01-01-(\d{4})\s+Saldo per 31-12-\1\s+Ontvangen rente/;
+
+/** The rows of Ayvens Bank's table: the balance at the start, at the end, and the interest. */
+function readAyvens(pages: StatementPage[]): { year: number | null; found: FoundValue[] } | null {
+  const found: FoundValue[] = [];
+  let year: number | null = null;
+  for (const { page, text } of pages) {
+    let inTable = false;
+    for (const raw of text.split("\n")) {
+      const line = raw.trim();
+      const header = AYVENS_HEADER.exec(line);
+      if (header) {
+        year = Number(header[1]);
+        inTable = true;
+        continue;
+      }
+      if (/^Totaal\b/.test(line)) inTable = false;
+      const values = amounts(line);
+      if (!inTable || year == null || values.length !== 3) continue;
+      const [start, end, interest] = values as [Amount, Amount, Amount];
+      // The product and the account number.
+      const row = { page, line, sure: true, group: line.slice(0, start.index).trim() };
+      found.push(
+        { ...row, year, field: "valueEur", amount: start.value },
+        { ...row, year: year + 1, field: "valueEur", amount: end.value },
+        { ...row, year, field: "incomeEur", amount: interest.value },
+      );
+    }
+  }
+  return found.length ? { year, found } : null;
+}
+
 /**
  * Known statements. Each needs a text sample (`pdftotext -layout`, with names and amounts changed)
  * and a test; see docs/aanbieders.md.
@@ -106,6 +138,17 @@ export const TEMPLATES: StatementTemplate[] = [
       const s = readGoldrepublic(pages);
       return s && goldrepublicYearValues(s);
     },
+  },
+  {
+    // Ayvens Bank's Jaaroverzicht: a table with a row per account, under "Saldo per 01-01-2025",
+    // "Saldo per 31-12-2025" and "Ontvangen rente", then a total. Written from the layout of a
+    // statement over 2025.
+    id: "ayvens-jaaroverzicht",
+    label: "Ayvens Bank, jaaroverzicht",
+    detect: [/\bAyvens Bank\b/i, /^\s*Jaaroverzicht \d{4}\s*$/m, AYVENS_HEADER],
+    year: /^\s*Jaaroverzicht (\d{4})\s*$/m,
+    fields: [],
+    read: readAyvens,
   },
 ];
 

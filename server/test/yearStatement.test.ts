@@ -288,6 +288,46 @@ describe("year statements", () => {
     ]);
   });
 
+  // Made up, in the layout of Ayvens Bank's Jaaroverzicht.
+  const ayvens = (rows: string[]) => [
+    page(
+      [
+        "Jaaroverzicht 2025",
+        "A. Person",
+        "Datum",
+        "18-02-2026",
+        "Product   Rekeningnummer   Saldo per 01-01-2025   Saldo per 31-12-2025   Ontvangen rente",
+        ...rows,
+        "Pagina 1 van 1",
+        "* De rente die u heeft ontvangen op uw spaarpotjes is bijgeschreven op uw Flexibel Sparen rekening.",
+        "Ayvens Bank",
+      ].join("\n"),
+    ),
+  ];
+
+  it("recognises Ayvens Bank's jaaroverzicht: a row per account, without the total", () => {
+    const r = readYearStatement(
+      ayvens([
+        "Spaarrekening   NL00 BANK 0000 0000 01   € 1.000,00   € 2.500,50   € 45,67",
+        "Deposito   NL00 BANK 0000 0000 02   € 0,00   € 5.000,00   € 12,30 *",
+        "Totaal   € 1.000,00   € 7.500,50   € 57,97",
+      ]),
+    );
+    expect(r).toMatchObject({ template: "Ayvens Bank, jaaroverzicht", year: 2025 });
+    expect(r.found.map((f) => [f.group, f.year, f.field, f.amount, f.sure])).toEqual([
+      ["Spaarrekening   NL00 BANK 0000 0000 01", 2025, "valueEur", "1000.00", true],
+      ["Spaarrekening   NL00 BANK 0000 0000 01", 2026, "valueEur", "2500.50", true],
+      ["Spaarrekening   NL00 BANK 0000 0000 01", 2025, "incomeEur", "45.67", true],
+      ["Deposito   NL00 BANK 0000 0000 02", 2025, "valueEur", "0.00", true],
+      ["Deposito   NL00 BANK 0000 0000 02", 2026, "valueEur", "5000.00", true],
+      ["Deposito   NL00 BANK 0000 0000 02", 2025, "incomeEur", "12.30", true],
+    ]);
+  });
+
+  it("leaves an Ayvens table it can't read to the user", () => {
+    expect(readYearStatement(ayvens(["Spaarrekening   € 1.000,00"])).template).toBeNull();
+  });
+
   it("without a template, still keeps the accounts of a statement apart", () => {
     const r = readYearStatement(ing, []);
     expect(r.template).toBeNull();
