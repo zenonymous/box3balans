@@ -31,7 +31,7 @@ const SCRIPT_LABEL: Record<string, string> = {
 };
 
 const looksLikeXpub = (s: string) => /^[a-zA-Z]{4}[1-9A-HJ-NP-Za-km-z]{100,}$/.test(s.trim());
-const short = (a: string) => (a.length > 24 ? `${a.slice(0, 10)}…${a.slice(-8)}` : a);
+const short = (a: string) => (a.length > 24 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 
 const useWallets = () =>
   useQuery({

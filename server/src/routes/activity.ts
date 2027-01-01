@@ -101,7 +101,7 @@ function title(entity: string, s: Snapshot | null, names: Names, entityId: numbe
       return tr("Connection {provider}", { provider: text(s.provider) }).trim();
     case "wallet_address": {
       const a = text(s.address);
-      return `${text(s.chain, tr("Wallet"))} ${a.length > 16 ? `${a.slice(0, 8)}…${a.slice(-6)}` : a}`;
+      return `${text(s.chain, tr("Wallet"))} ${a.length > 16 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a}`;
     }
     default:
       return entity;

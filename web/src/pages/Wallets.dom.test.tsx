@@ -107,6 +107,8 @@ describe("Wallets page", () => {
     ]);
     expect(await screen.findByText("⚠ aandacht nodig")).toBeTruthy();
     expect(screen.getByText("Ledger sparen")).toBeTruthy();
+    // Only the ends of the address show; the full one is in the tooltip.
+    expect(screen.getByText("0x12…5678").title).toBe(ADDRESS);
     expect(screen.getByText("Nieuwe beleggingen toegevoegd: LINK")).toBeTruthy();
     expect(screen.getByText("Geïmporteerd").nextElementSibling!.textContent).toBe("3 nieuw van 12");
 
